@@ -28,6 +28,9 @@ h2{font-size:1.7rem;margin-bottom:6px}
 .grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
 .show{background:var(--card);border-radius:18px;padding:22px;border:1px solid #2e2439}
 .show{cursor:pointer;display:flex;flex-direction:column;transition:transform .18s,border-color .18s,box-shadow .18s}
+.show.semmidia{cursor:default}
+.show.semmidia:hover{transform:none;border-color:#2e2439;box-shadow:none}
+.show.semmidia .cardzap{margin-top:auto}
 .show:hover,.show:focus-visible{transform:translateY(-4px);border-color:var(--ouro);box-shadow:0 10px 28px rgba(242,184,75,.15);outline:none}
 .show .ver{margin-top:auto;padding-top:16px;color:var(--ouro);font-weight:600;font-size:.92rem}
 .show:hover .ver{text-decoration:underline}
@@ -492,15 +495,18 @@ $("flut").href = zapBase + "?text=" + encodeURIComponent("Olá! Vim pelo seu sit
 // shows
 CONFIG.shows.forEach(s=>{
   const d = document.createElement("div"); d.className="show";
+  const temMidia = ((s.videos||[]).length + (s.audios||[]).length + (s.fotos||[]).length) > 0;
   const preco = (!CONFIG.mostrarPrecoNoCartao)
     ? `<a class="btn zap cardzap" href="${zapBase}?text=${encodeURIComponent("Olá! Vim pelo seu site e gostaria de um orçamento de show: "+s.nome+". Pode me ajudar?")}" target="_blank" rel="noopener">💬 Pedir orçamento</a>`
     : (s.base>0 && CONFIG.mostrarEstimativa)
     ? `<div class="preco">A partir de ${brl(s.base)}</div><small>${fmtDur(s.duracaoBaseMin||CONFIG.duracaoBaseMin)} de show${s.acrescimo>0?` · +${Math.round(s.acrescimo/s.base*100)}% a cada ${CONFIG.passoMin} min extras`:""}</small>`
     : `<div class="preco">Sob consulta</div>`;
-  d.innerHTML = `<h3>${s.nome}</h3><p>${s.desc}</p>${preco}<ul>${s.itens.map(i=>`<li>${i}</li>`).join("")}</ul><div class="ver">▶ Ver vídeos e detalhes</div>`;
-  d.tabIndex=0; d.setAttribute("role","button"); d.setAttribute("aria-label","Ver detalhes: "+s.nome);
-  d.addEventListener("click",ev=>{ if(ev.target.closest(".cardzap")) return; abreEstilo(s) });
-  d.addEventListener("keydown",ev=>{ if(ev.target.closest(".cardzap")) return; if(ev.key==="Enter"||ev.key===" "){ ev.preventDefault(); abreEstilo(s) } });
+  d.innerHTML = `<h3>${s.nome}</h3><p>${s.desc}</p>${preco}<ul>${s.itens.map(i=>`<li>${i}</li>`).join("")}</ul>${temMidia?`<div class="ver">▶ Ver vídeos e detalhes</div>`:""}`;
+  if(temMidia){   // só abre a janela de detalhes quando já existe vídeo, áudio ou foto para mostrar
+    d.tabIndex=0; d.setAttribute("role","button"); d.setAttribute("aria-label","Ver detalhes: "+s.nome);
+    d.addEventListener("click",ev=>{ if(ev.target.closest(".cardzap")) return; abreEstilo(s) });
+    d.addEventListener("keydown",ev=>{ if(ev.target.closest(".cardzap")) return; if(ev.key==="Enter"||ev.key===" "){ ev.preventDefault(); abreEstilo(s) } });
+  } else { d.classList.add("semmidia") }
   $("gridShows").appendChild(d);
   const o = document.createElement("option"); o.value = s.id; o.textContent = s.nome; $("tipo").appendChild(o);
 });
