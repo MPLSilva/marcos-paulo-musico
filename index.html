@@ -664,6 +664,11 @@ function validaData(){
   else if(d.getFullYear()>CONFIG.anoMax) $("data").setCustomValidity("Escolha uma data até "+CONFIG.anoMax+".");
   else $("data").setCustomValidity("");
 }
+/* ---------- agenda vinda do app (arquivo agenda.json, só datas e horários) ---------- */
+fetch("agenda.json?v="+Date.now()).then(r=>r.ok?r.json():null).then(j=>{
+  if(j && Array.isArray(j.shows)) CONFIG.agenda=j.shows;
+}).catch(()=>{});
+
 /* ---------- agenda: shows já marcados e horários livres ---------- */
 const isoDe = (a,m,d) => `${a}-${pad(m+1)}-${pad(d)}`;
 const toMin = hhmm => { const [h,m]=hhmm.split(":").map(Number); return h*60+(m||0) };
