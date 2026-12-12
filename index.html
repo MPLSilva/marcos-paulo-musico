@@ -497,7 +497,7 @@ CONFIG.shows.forEach(s=>{
   const d = document.createElement("div"); d.className="show";
   const temMidia = ((s.videos||[]).length + (s.audios||[]).length + (s.fotos||[]).length) > 0;
   const preco = (!CONFIG.mostrarPrecoNoCartao)
-    ? `<a class="btn zap cardzap" href="${zapBase}?text=${encodeURIComponent("Olá! Vim pelo seu site e gostaria de um orçamento de show: "+s.nome+". Pode me ajudar?")}" target="_blank" rel="noopener">💬 Pedir orçamento</a>`
+    ? `<a class="btn zap cardzap" href="#orcamento" data-fmt="${s.id}">💬 Pedir orçamento</a>`
     : (s.base>0 && CONFIG.mostrarEstimativa)
     ? `<div class="preco">A partir de ${brl(s.base)}</div><small>${fmtDur(s.duracaoBaseMin||CONFIG.duracaoBaseMin)} de show${s.acrescimo>0?` · +${Math.round(s.acrescimo/s.base*100)}% a cada ${CONFIG.passoMin} min extras`:""}</small>`
     : `<div class="preco">Sob consulta</div>`;
@@ -507,6 +507,13 @@ CONFIG.shows.forEach(s=>{
     d.addEventListener("click",ev=>{ if(ev.target.closest(".cardzap")) return; abreEstilo(s) });
     d.addEventListener("keydown",ev=>{ if(ev.target.closest(".cardzap")) return; if(ev.key==="Enter"||ev.key===" "){ ev.preventDefault(); abreEstilo(s) } });
   } else { d.classList.add("semmidia") }
+  const bz=d.querySelector(".cardzap");
+  if(bz) bz.addEventListener("click",ev=>{
+    ev.preventDefault();
+    $("tipo").value=s.id; $("tipo").dispatchEvent(new Event("input",{bubbles:true}));
+    $("orcamento").scrollIntoView({behavior:"smooth",block:"start"});
+    setTimeout(()=>{ if(!$("data").value) abreCal(); },500);   // abre o calendário para a pessoa escolher a data
+  });
   $("gridShows").appendChild(d);
   const o = document.createElement("option"); o.value = s.id; o.textContent = s.nome; $("tipo").appendChild(o);
 });
