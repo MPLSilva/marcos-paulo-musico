@@ -140,6 +140,11 @@ textarea{min-height:80px;resize:vertical}
 .cal .livre{background:rgba(37,211,102,.12);border:1px solid rgba(37,211,102,.45);border-radius:10px;padding:9px 12px;margin:6px 0;font-size:.95rem}
 .cal .cheio{background:rgba(242,184,75,.1);border:1px solid rgba(242,184,75,.4);border-radius:10px;padding:9px 12px;margin:6px 0;font-size:.9rem}
 .cal .diap .btn{width:100%;padding:11px;font-size:.95rem;margin-top:8px;text-align:center}
+[hidden]{display:none!important}
+.dataAviso{display:none;margin-top:10px;padding:11px 14px;border-radius:12px;background:rgba(242,184,75,.1);border:1px solid rgba(242,184,75,.45);font-size:.93rem;line-height:1.4}
+.dataAviso.on{display:block}
+.trocar{margin-top:10px;background:transparent;border:1px solid var(--ouro);color:var(--ouro);border-radius:999px;padding:7px 14px;font-size:.88rem;cursor:pointer;font-family:inherit}
+.cal .dia.lotado{color:#c9a86a;text-decoration:line-through;text-decoration-color:rgba(242,184,75,.5)}
 .diaInfo{display:none;margin-top:14px;padding:12px 14px;border-radius:12px;background:rgba(37,211,102,.08);border:1px solid rgba(37,211,102,.35)}
 .diaInfo.on{display:block}
 .diaInfo label{margin-top:12px}
@@ -279,22 +284,21 @@ footer a{color:var(--ouro);text-decoration:none;font-weight:600}
 <section id="orcamento">
   <div class="wrap">
     <h2>Peça seu orçamento</h2>
-    <p class="sub">Preencha em 1 minuto. Ao enviar, abre o meu WhatsApp com tudo pronto.</p>
+    <p class="sub">Primeiro escolha a data, para ver se estou livre. Depois é só preencher e enviar: abre o meu WhatsApp com tudo pronto.</p>
     <form id="form" autocomplete="off">
-      <div class="linha">
-        <div>
-          <label for="tipo">Tipo de show</label>
-          <select id="tipo" required></select>
+      <div id="passoData">
+        <label for="data">Data do evento</label>
+        <div class="combo">
+          <input type="text" id="data" inputmode="numeric" placeholder="Toque aqui e escolha a data" maxlength="10" required>
+          <button type="button" class="seta" id="dataBtn" aria-label="Abrir calendário">📅</button>
+          <div class="cal" id="cal" role="dialog" aria-label="Calendário"></div>
         </div>
-        <div>
-          <label for="data">Data do evento</label>
-          <div class="combo">
-            <input type="text" id="data" inputmode="numeric" placeholder="dd/mm/aaaa" maxlength="10" required>
-            <button type="button" class="seta" id="dataBtn" aria-label="Abrir calendário">📅</button>
-            <div class="cal" id="cal" role="dialog" aria-label="Calendário"></div>
-          </div>
-        </div>
+        <div class="dataAviso" id="dataAviso"></div>
+        <button type="button" class="trocar" id="trocarData" hidden>📅 Trocar data</button>
       </div>
+      <div id="resto" hidden>
+      <label for="tipo">Tipo de show</label>
+      <select id="tipo" required></select>
       <div class="diaInfo" id="diaInfo">
         <div id="diaNota"></div>
         <label for="horaIni">Horário em que você quer começar (opcional)</label>
@@ -341,6 +345,7 @@ footer a{color:var(--ouro);text-decoration:none;font-weight:600}
 
       <button class="btn zap" type="submit">Enviar pelo WhatsApp</button>
       <p class="aviso">Você só envia a mensagem, sem compromisso. Respondo o quanto antes.</p>
+      </div>
     </form>
   </div>
 </section>
@@ -666,7 +671,7 @@ function validaData(){
 }
 /* ---------- agenda vinda do app (arquivo agenda.json, só datas e horários) ---------- */
 fetch("agenda.json?v="+Date.now()).then(r=>r.ok?r.json():null).then(j=>{
-  if(j && Array.isArray(j.shows)) CONFIG.agenda=j.shows;
+  if(j && Array.isArray(j.shows)){ CONFIG.agenda=j.shows; if(typeof atualizaDia==="function") atualizaDia(); }
 }).catch(()=>{});
 
 /* ---------- agenda: shows já marcados e horários livres ---------- */
@@ -700,16 +705,27 @@ function checaHorario(){
   if(cabe){ av.className="ok"; av.textContent=`✅ Esse horário (${fmtHora(ini)} às ${fmtHora(fim)}) parece livre.`; }
   else { av.className="warn"; av.textContent=`⚠ Esse horário (${fmtHora(ini)} às ${fmtHora(fim)}) pode bater com outro show. Pode enviar mesmo assim, eu confirmo com você.`; }
 }
+const diaLotado = iso => showsDoDia(iso).length>0 && janelasLivres(iso).length===0;
 function atualizaDia(){
   const iso=isoDoCampo(), box=$("diaInfo");
-  const sh=(iso && $("data").validity.valid) ? showsDoDia(iso) : [];
-  if(!sh.length){ box.classList.remove("on"); $("horaIni").value=""; checaHorario(); return }
+  const okData = !!(iso && $("data").validity.valid);
+  const sh = okData ? showsDoDia(iso) : [];
+  const lotado = okData && diaLotado(iso);
+  // aviso de data sem horário livre + só mostra o resto do formulário quando a data está liberada
+  $("dataAviso").classList.toggle("on", lotado);
+  $("dataAviso").innerHTML = lotado ? `😕 <b>Essa data não está disponível.</b> Já tenho show marcado e não sobra horário livre nesse dia. Escolha outra data.` : "";
+  const liberado = okData && !lotado;
+  $("resto").hidden = !liberado;
+  $("trocarData").hidden = !liberado;
+  if(!sh.length || lotado){ box.classList.remove("on"); $("horaIni").value=""; checaHorario(); return }
   const jan=janelasLivres(iso);
-  $("diaNota").innerHTML = `🎤 Neste dia já tenho show marcado. ` + (jan.length
-    ? `Mas tenho horário livre para outro: ${jan.map(([x,y])=>`<b>${fmtHora(x)} às ${fmtHora(y)}</b>`).join(" e ")}.`
-    : `Estou comprometido o dia todo, mas fale comigo que eu vejo se consigo.`);
+  $("diaNota").innerHTML = `🎤 Neste dia já tenho show marcado. Mas tenho horário livre para outro: ${jan.map(([x,y])=>`<b>${fmtHora(x)} às ${fmtHora(y)}</b>`).join(" e ")}.`;
   box.classList.add("on"); checaHorario();
 }
+$("trocarData").addEventListener("click",()=>{
+  $("passoData").scrollIntoView({behavior:"smooth",block:"center"});
+  setTimeout(abreCal,250);
+});
 $("horaIni").addEventListener("input",checaHorario);
 
 let calModo="dias";   // "dias" | "meses" | "anos" | "dia" (painel de um dia com show)
@@ -725,9 +741,9 @@ function desenhaCal(){
       h+=jan.map(([x,z])=>`<div class="livre">✅ das <b>${fmtHora(x)}</b> às <b>${fmtHora(z)}</b></div>`).join("");
       h+=`<p style="color:var(--mut);font-size:.82rem">O seu show precisa caber inteiro nessa janela. Eu confirmo tudo com você pelo WhatsApp.</p>`;
     } else {
-      h+=`<div class="cheio">Neste dia já estou comprometido. Escolha outra data ou me chame mesmo assim, que eu vejo se consigo.</div>`;
+      h+=`<div class="cheio">😕 <b>Essa data não está disponível.</b> Neste dia já estou comprometido e não tenho horário livre. Escolha outra data. Se for muito importante, me chame no WhatsApp que eu vejo se consigo.</div>`;
     }
-    h+=`<button type="button" class="btn" id="calEscolher">Escolher este dia</button></div>`;
+    h+= jan.length ? `<button type="button" class="btn" id="calEscolher">Escolher este dia</button></div>` : `<button type="button" class="btn" id="calVoltar2">Escolher outra data</button></div>`;
     cal.innerHTML=h; return;
   }
   if(calModo==="anos"){
@@ -751,11 +767,11 @@ function desenhaCal(){
   for(let d=1; d<=dias; d++){
     const dt=new Date(vAno,vMes,d), passado=dt<hoje0;
     const cls=["dia"]; if(+dt===+hoje0) cls.push("hoje"); if(sel && +dt===+sel) cls.push("sel");
-    if(!passado && showsDoDia(isoDe(vAno,vMes,d)).length) cls.push("tem");
+    if(!passado && showsDoDia(isoDe(vAno,vMes,d)).length) cls.push(diaLotado(isoDe(vAno,vMes,d)) ? "lotado" : "tem");
     h+=`<button type="button" class="${cls.join(" ")}" data-d="${d}" ${passado?"disabled":""}>${d}</button>`;
   }
   h+=`</div>`;
-  if((CONFIG.agenda||[]).length) h+=`<div class="leg"><i></i>Dia com show marcado, mas <b>pode ter horário livre</b>. Toque para ver.</div>`;
+  if((CONFIG.agenda||[]).length) h+=`<div class="leg"><i></i>Dia com show marcado, mas <b>pode ter horário livre</b>. Toque para ver. Dia riscado = sem horário.</div>`;
   h+=`<div class="dica">Arraste para o lado ou use as setas · toque no mês para escolher o ano</div>`;
   cal.innerHTML=h;
 }
@@ -790,7 +806,7 @@ $("cal").addEventListener("click",ev=>{
     calModo="meses"; desenhaCal();
   }
   else if(t.dataset.mes!==undefined){ vMes=+t.dataset.mes; calModo="dias"; desenhaCal(); }
-  else if(t.id==="calVoltar"){ calModo="dias"; desenhaCal(); }
+  else if(t.id==="calVoltar" || t.id==="calVoltar2"){ calModo="dias"; desenhaCal(); }
   else if(t.id==="calEscolher"){
     const [y,m,d]=calDia.split("-").map(Number);
     $("data").value=`${pad(d)}/${pad(m)}/${y}`;
