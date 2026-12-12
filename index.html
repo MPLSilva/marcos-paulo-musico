@@ -373,7 +373,7 @@ const CONFIG = {
   regiao: "Atendo toda a região. Consulte outras cidades.",
 
   mostrarPrecoNoCartao: false,           // false = cartões sem valor, com botão "Pedir orçamento" que abre o WhatsApp
-  mostrarEstimativa: true,               // true = mostra valor estimado antes de enviar; false = esconde
+  mostrarEstimativa: false,              // true = mostra valor estimado antes de enviar; false = esconde
 
   shows: [
     { id:"completa",nome:"Banda completa", desc:"Voz, violão, bateria, contrabaixo e sanfona. Formação mais cheia, som e energia de palco.",
@@ -974,7 +974,7 @@ $("form").addEventListener("submit", e=>{
     h += `<div class="rl tot"><span>Total estimado<em>show de ${fmtDur(duracaoMin())}</em></span><strong>${brl(total)}</strong></div>`;
   } else {
     h += linha("Duração do show", passos===0 ? `${fmtDur(duracaoMin())} (padrão)` : `${fmtDur(duracaoMin())} (${fmtDur(baseMin())} padrão + ${fmtAcr(passos*CONFIG.passoMin)} de acréscimo)`);
-    h += linha("Valor", "Sob consulta");
+    h += linha("Valor", "Eu envio o orçamento pelo WhatsApp");
   }
   if($("obs").value.trim()){ h += `<h3>Algo mais</h3><div class="obs">${esc($("obs").value.trim())}</div>`; }
   $("cbody").innerHTML = h;
