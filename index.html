@@ -33,6 +33,7 @@ h2{font-size:1.7rem;margin-bottom:6px}
 .show:hover .ver{text-decoration:underline}
 .show h3{color:var(--ouro);margin-bottom:6px}
 .show .preco{font-weight:700;margin:10px 0 4px}
+.show .cardzap{display:block;text-align:center;margin:14px 0 6px;padding:12px 18px}
 .show small{color:var(--mut)}
 .show ul{margin:10px 0 0 18px;color:var(--mut);font-size:.95rem}
 /* vídeos */
@@ -371,6 +372,7 @@ const CONFIG = {
   instagram: "MarcosPauloCantor",                // sem o @
   regiao: "Atendo toda a região. Consulte outras cidades.",
 
+  mostrarPrecoNoCartao: false,           // false = cartões sem valor, com botão "Pedir orçamento" que abre o WhatsApp
   mostrarEstimativa: true,               // true = mostra valor estimado antes de enviar; false = esconde
 
   shows: [
@@ -490,13 +492,15 @@ $("flut").href = zapBase + "?text=" + encodeURIComponent("Olá! Vim pelo seu sit
 // shows
 CONFIG.shows.forEach(s=>{
   const d = document.createElement("div"); d.className="show";
-  const preco = (s.base>0 && CONFIG.mostrarEstimativa)
+  const preco = (!CONFIG.mostrarPrecoNoCartao)
+    ? `<a class="btn zap cardzap" href="${zapBase}?text=${encodeURIComponent("Olá! Vim pelo seu site e gostaria de um orçamento de show: "+s.nome+". Pode me ajudar?")}" target="_blank" rel="noopener">💬 Pedir orçamento</a>`
+    : (s.base>0 && CONFIG.mostrarEstimativa)
     ? `<div class="preco">A partir de ${brl(s.base)}</div><small>${fmtDur(s.duracaoBaseMin||CONFIG.duracaoBaseMin)} de show${s.acrescimo>0?` · +${Math.round(s.acrescimo/s.base*100)}% a cada ${CONFIG.passoMin} min extras`:""}</small>`
     : `<div class="preco">Sob consulta</div>`;
   d.innerHTML = `<h3>${s.nome}</h3><p>${s.desc}</p>${preco}<ul>${s.itens.map(i=>`<li>${i}</li>`).join("")}</ul><div class="ver">▶ Ver vídeos e detalhes</div>`;
   d.tabIndex=0; d.setAttribute("role","button"); d.setAttribute("aria-label","Ver detalhes: "+s.nome);
-  d.addEventListener("click",()=>abreEstilo(s));
-  d.addEventListener("keydown",ev=>{ if(ev.key==="Enter"||ev.key===" "){ ev.preventDefault(); abreEstilo(s) } });
+  d.addEventListener("click",ev=>{ if(ev.target.closest(".cardzap")) return; abreEstilo(s) });
+  d.addEventListener("keydown",ev=>{ if(ev.target.closest(".cardzap")) return; if(ev.key==="Enter"||ev.key===" "){ ev.preventDefault(); abreEstilo(s) } });
   $("gridShows").appendChild(d);
   const o = document.createElement("option"); o.value = s.id; o.textContent = s.nome; $("tipo").appendChild(o);
 });
