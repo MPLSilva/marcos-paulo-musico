@@ -737,7 +737,13 @@ $("horaIni").addEventListener("input",checaHorario);
 
 let calModo="dias";   // "dias" | "meses" | "anos" | "dia" (painel de um dia com show)
 let calDia=null;
-function desenhaCal(){
+// reserva espaço embaixo do campo da data enquanto o calendário está aberto, para ele não ficar escondido atrás do rodapé
+function ajustaEspaco(){
+  const c=$("cal"), p=$("passoData");
+  p.style.paddingBottom = c.classList.contains("on") ? (c.offsetHeight+16)+"px" : "";
+}
+function desenhaCal(){ desenhaCal0(); ajustaEspaco(); }
+function desenhaCal0(){
   const cal=$("cal"), sel=parseData($("data").value);
   if(calModo==="dia"){
     const [y,m,d]=calDia.split("-").map(Number), sh=showsDoDia(calDia), jan=janelasLivres(calDia);
@@ -792,9 +798,10 @@ function abreCal(){
   const sel=parseData($("data").value);
   const base=(sel && sel>=hoje0)?sel:hoje0;       // abre no mês da data escolhida, ou no mês atual
   vAno=base.getFullYear(); vMes=base.getMonth();
-  calModo="dias"; desenhaCal(); $("cal").classList.add("on");
+  calModo="dias"; desenhaCal(); $("cal").classList.add("on"); ajustaEspaco();
+  $("cal").scrollIntoView({block:"nearest",behavior:"smooth"});
 }
-function fechaCal(){ $("cal").classList.remove("on") }
+function fechaCal(){ $("cal").classList.remove("on"); ajustaEspaco(); }
 $("dataBtn").addEventListener("click",()=> $("cal").classList.contains("on") ? fechaCal() : abreCal());
 let mx=null, arrastou=false;
 $("cal").addEventListener("mousedown",ev=>{ if(ev.button===0){ mx=ev.clientX; arrastou=false } });
