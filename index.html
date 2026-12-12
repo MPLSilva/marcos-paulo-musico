@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Músico e Cantor – Shows e Orçamento</title>
+<meta name="description" content="Shows com banda, acústico (violão e voz) e mais. Peça seu orçamento em 1 minuto.">
+<style>
+:root{--bg:#0e0b12;--card:#1a1522;--card2:#241c2e;--txt:#f3eef8;--mut:#a79bb5;--ouro:#f2b84b;--ouro2:#ff8a3d;--zap:#25d366}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--txt);line-height:1.55}
+a{color:inherit}
+.wrap{max-width:880px;margin:0 auto;padding:0 20px}
+section{padding:56px 0}
+h2{font-size:1.7rem;margin-bottom:6px}
+.sub{color:var(--mut);margin-bottom:26px}
+.btn{display:inline-block;background:linear-gradient(135deg,var(--ouro),var(--ouro2));color:#1b1206;font-weight:700;padding:14px 26px;border-radius:999px;text-decoration:none;border:0;font-size:1rem;cursor:pointer}
+.btn.zap{background:var(--zap);color:#04200f}
+.btn.ghost{background:transparent;border:2px solid var(--ouro);color:var(--ouro)}
+/* topo */
+.hero{min-height:88vh;display:flex;align-items:center;text-align:center;background:radial-gradient(ellipse at 50% 0%,#3a2150 0%,var(--bg) 65%)}
+.hero .foto{width:150px;height:150px;border-radius:50%;object-fit:cover;object-position:36% 22%;border:4px solid var(--ouro);margin:0 auto 20px;background:var(--card2);display:block}
+.hero h1{font-size:clamp(2rem,7vw,3.4rem);line-height:1.1}
+.hero p{color:var(--mut);margin:14px auto 28px;max-width:520px;font-size:1.1rem}
+.hero .acoes{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+/* shows */
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.show{background:var(--card);border-radius:18px;padding:22px;border:1px solid #2e2439}
+.show{cursor:pointer;display:flex;flex-direction:column;transition:transform .18s,border-color .18s,box-shadow .18s}
+.show:hover,.show:focus-visible{transform:translateY(-4px);border-color:var(--ouro);box-shadow:0 10px 28px rgba(242,184,75,.15);outline:none}
+.show .ver{margin-top:auto;padding-top:16px;color:var(--ouro);font-weight:600;font-size:.92rem}
+.show:hover .ver{text-decoration:underline}
+.show h3{color:var(--ouro);margin-bottom:6px}
+.show .preco{font-weight:700;margin:10px 0 4px}
+.show small{color:var(--mut)}
+.show ul{margin:10px 0 0 18px;color:var(--mut);font-size:.95rem}
+/* vídeos */
+.videos{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.videos .vid{position:relative;padding-top:56.25%;border-radius:14px;overflow:hidden;background:#000}
+.videos iframe,.videos video{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
+/* foto grande + texto ao lado */
+.lado{padding:0}
+.lado .caixa{display:grid;grid-template-columns:1fr 1fr;min-height:70vh;align-items:stretch}
+.lado .caixa.dir .img{order:2}
+.lado .img{background-size:cover;background-position:center top;background-color:#fff;min-height:380px}
+.lado .txt{display:flex;flex-direction:column;justify-content:center;padding:48px 8vw 48px 6vw;background:var(--card)}
+.lado .caixa.dir .txt{padding:48px 6vw 48px 8vw}
+.lado .txt h2{font-size:clamp(1.6rem,4vw,2.4rem);color:var(--ouro);margin-bottom:14px}
+.lado .txt p{color:#d9cfe5;font-size:1.05rem;white-space:pre-line}
+@media(max-width:700px){.lado .caixa{grid-template-columns:1fr}.lado .caixa.dir .img{order:0}.lado .img{min-height:60vh}.lado .txt,.lado .caixa.dir .txt{padding:32px 22px}}
+/* foto parada no fundo (efeito ao rolar) */
+.fundo{position:relative;min-height:75vh;display:flex;align-items:center;justify-content:center;text-align:center;clip-path:inset(0)}
+.fundo .bg{position:fixed;inset:0;background-size:cover;background-position:center;z-index:-1}
+.fundo::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(14,11,18,.45),rgba(14,11,18,.65))}
+.fundo .conteudo{position:relative;z-index:1;padding:60px 24px;max-width:700px}
+.fundo h2{font-size:clamp(1.8rem,6vw,3rem);text-shadow:0 2px 14px #000}
+.fundo p{font-size:1.15rem;text-shadow:0 2px 10px #000;white-space:pre-line}
+.fundo .btn{margin-top:20px}
+.fotos{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.fotos img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:12px;cursor:zoom-in;background:var(--card2)}
+.lightbox{position:fixed;inset:0;background:rgba(0,0,0,.92);display:none;align-items:center;justify-content:center;z-index:20;cursor:zoom-out;padding:12px}
+.lightbox.on{display:flex}
+.lightbox img{max-width:100%;max-height:100%;border-radius:8px}
+.audio{background:var(--card);border-radius:14px;padding:14px 16px;margin-bottom:12px;border:1px solid #2e2439}
+.audio b{display:block;margin-bottom:8px}
+.audio audio{width:100%}
+/* repertório */
+.rep{display:flex;flex-wrap:wrap;gap:8px}
+.rep button{background:var(--card2);color:var(--txt);border:1px solid #3a2f47;padding:11px 20px;border-radius:999px;font-size:1rem;font-family:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:8px;transition:.15s}
+.rep button::before{content:"▶";color:var(--ouro);font-size:.8rem}
+.rep button:hover,.rep button:focus-visible{background:var(--ouro);color:#1b1206;border-color:var(--ouro)}
+.rep button:hover::before,.rep button:focus-visible::before{color:#1b1206}
+.modal{position:fixed;inset:0;background:rgba(5,3,8,.9);display:none;z-index:30;overflow-y:auto;padding:20px 14px}
+.modal.on{display:block}
+.painel{position:relative;max-width:760px;margin:20px auto;background:var(--card);border-radius:20px;padding:28px 22px;border:1px solid #2e2439}
+.painel h2{color:var(--ouro);padding-right:40px}
+.painel .fechar{position:absolute;top:14px;right:14px;width:40px;height:40px;border-radius:50%;border:0;background:var(--card2);color:var(--txt);font-size:1.1rem;cursor:pointer}
+.painel h3{margin:22px 0 10px;font-size:1.05rem}
+.painel .musicas{display:flex;flex-wrap:wrap;gap:8px}
+.painel .musicas span{background:var(--card2);padding:6px 12px;border-radius:999px;font-size:.9rem}
+.painel .fotos{margin-top:4px}
+.painel .btn{margin-top:26px;display:block;text-align:center}
+.painel .vazio2{color:var(--mut);padding:10px 0}
+.resumo h3{margin:20px 0 6px;color:var(--ouro);font-size:.95rem;text-transform:uppercase;letter-spacing:.04em}
+.resumo .rl{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:9px 0;border-bottom:1px solid #2a2234}
+.resumo .rl span{color:var(--mut)}
+.resumo .rl span em{display:block;font-style:normal;font-size:.82rem;color:#8c80a0;margin-top:2px}
+.resumo .rl b{text-align:right;word-break:break-word}
+.resumo .rl.ext span,.resumo .rl.ext b{color:var(--ouro)}
+.resumo .rl.tot{border-bottom:0;border-top:2px solid var(--ouro);margin-top:6px;padding-top:14px}
+.resumo .rl.tot span{color:var(--txt);font-weight:700}
+.resumo .rl.tot strong{font-size:1.7rem;color:var(--ouro)}
+.resumo .obs{background:#120e18;border-radius:10px;padding:12px 14px;white-space:pre-wrap;word-break:break-word}
+.cbotoes{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.cbotoes .btn{flex:1;min-width:200px;margin-top:0;text-align:center}
+/* depoimentos */
+.dep{background:var(--card);border-left:4px solid var(--ouro);padding:16px 20px;border-radius:10px;margin-bottom:12px}
+.dep b{display:block;margin-top:6px;color:var(--mut);font-weight:600;font-size:.9rem}
+/* formulário */
+form{background:var(--card);border-radius:20px;padding:24px;border:1px solid #2e2439}
+.linha{display:grid;gap:14px;grid-template-columns:1fr 1fr}
+@media(max-width:560px){.linha{grid-template-columns:1fr}}
+label{display:block;font-size:.88rem;color:var(--mut);margin:14px 0 6px}
+input,select,textarea{width:100%;padding:13px;border-radius:12px;border:1px solid #3a2f47;background:#120e18;color:var(--txt);font-size:1rem;font-family:inherit}
+textarea{min-height:80px;resize:vertical}
+.conta{margin-top:18px;border:1px dashed var(--ouro);border-radius:16px;background:#120e18;overflow:hidden}
+.conta .rot{display:block;font-size:.88rem;color:var(--mut);padding:14px 16px 8px}
+.conta .dur{margin:0 16px 14px;background:var(--card)}
+.estimativa{margin:0;padding:16px;background:#120e18;border-top:1px solid #3a2f47;display:none}
+.estimativa .l{display:flex;justify-content:space-between;gap:12px;padding:5px 0;color:#d9cfe5}
+.estimativa .l.total{border-top:1px solid #3a2f47;margin-top:6px;padding-top:12px;color:var(--txt);font-weight:700;align-items:baseline}
+.estimativa .l.total strong{font-size:1.6rem;color:var(--ouro)}
+.estimativa small{display:block;color:var(--mut);margin-top:8px;text-align:center}
+/* campo com setinha / calendário */
+.combo{position:relative}
+.combo input{padding-right:50px}
+.combo .seta{position:absolute;right:4px;top:4px;bottom:4px;width:42px;border:0;border-radius:9px;background:var(--card2);color:var(--ouro);font-size:1.05rem;cursor:pointer}
+.lista{display:none;position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:15;list-style:none;background:#120e18;border:1px solid #3a2f47;border-radius:12px;max-height:240px;overflow-y:auto;box-shadow:0 10px 30px rgba(0,0,0,.6)}
+.lista.on{display:block}
+.lista li{padding:12px 14px;cursor:pointer;border-bottom:1px solid #1f1828}
+.lista li:last-child{border-bottom:0}
+.lista li:hover,.lista li:focus{background:var(--card2);color:var(--ouro)}
+.cal{display:none;position:absolute;left:0;top:calc(100% + 6px);z-index:16;width:min(320px,calc(100vw - 40px));background:#120e18;border:1px solid #3a2f47;border-radius:16px;padding:12px;box-shadow:0 10px 30px rgba(0,0,0,.6);touch-action:pan-y;user-select:none}
+.cal.on{display:block}
+.cal .topo{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.cal .topo b{font-size:1rem;text-transform:capitalize}
+.cal .topo button{width:38px;height:38px;border-radius:50%;border:0;background:var(--card2);color:var(--txt);font-size:1.2rem;cursor:pointer}
+.cal .topo button:disabled{opacity:.25;cursor:default}
+.cal{cursor:grab}
+.cal .topo button.titulo{width:auto;height:auto;border-radius:10px;background:transparent;font-weight:700;font-size:1rem;padding:8px 12px;text-transform:capitalize}
+.cal .topo button.titulo:hover{background:var(--card2)}
+.cal .dia.tem{position:relative}
+.cal .dia.tem::after{content:"";position:absolute;left:50%;bottom:3px;transform:translateX(-50%);width:6px;height:6px;border-radius:50%;background:var(--ouro)}
+.cal .dia.sel.tem::after{background:#1b1206}
+.cal .leg{font-size:.78rem;color:#e8dff3;text-align:center;margin-top:10px;line-height:1.4}
+.cal .leg i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ouro);margin-right:6px;vertical-align:middle}
+.cal .diap{padding:4px 2px 2px}
+.cal .diap p{margin:8px 0;font-size:.92rem}
+.cal .livre{background:rgba(37,211,102,.12);border:1px solid rgba(37,211,102,.45);border-radius:10px;padding:9px 12px;margin:6px 0;font-size:.95rem}
+.cal .cheio{background:rgba(242,184,75,.1);border:1px solid rgba(242,184,75,.4);border-radius:10px;padding:9px 12px;margin:6px 0;font-size:.9rem}
+.cal .diap .btn{width:100%;padding:11px;font-size:.95rem;margin-top:8px;text-align:center}
+.diaInfo{display:none;margin-top:14px;padding:12px 14px;border-radius:12px;background:rgba(37,211,102,.08);border:1px solid rgba(37,211,102,.35)}
+.diaInfo.on{display:block}
+.diaInfo label{margin-top:12px}
+#horaAviso{margin-top:8px;font-size:.88rem}
+#horaAviso.ok{color:#7be3a1}
+#horaAviso.warn{color:var(--ouro)}
+.cal .grade.g3{grid-template-columns:repeat(3,1fr);gap:6px;max-height:250px;overflow-y:auto}
+.cal .opc{padding:13px 0;border:0;border-radius:10px;background:var(--card2);color:var(--txt);cursor:pointer;font-family:inherit;font-size:.95rem;text-transform:capitalize}
+.cal .opc:disabled{opacity:.25;cursor:default}
+.cal .opc.sel{background:linear-gradient(135deg,var(--ouro),var(--ouro2));color:#1b1206;font-weight:700}
+.cal .grade{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}
+.cal .sem{font-size:.75rem;color:var(--mut);padding:4px 0}
+.cal .dia{aspect-ratio:1/1;border:0;border-radius:50%;background:transparent;color:var(--txt);font-size:.95rem;cursor:pointer;font-family:inherit}
+.cal .dia:hover:not(:disabled){background:var(--card2)}
+.cal .dia:disabled{color:#4a3f57;cursor:default}
+.cal .dia.hoje{outline:1px solid var(--ouro)}
+.cal .dia.sel{background:linear-gradient(135deg,var(--ouro),var(--ouro2));color:#1b1206;font-weight:700}
+.cal .dica{font-size:.75rem;color:var(--mut);text-align:center;margin-top:8px}
+/* duração */
+.dur{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#120e18;border:1px solid #3a2f47;border-radius:12px;padding:5px}
+.dur button{width:44px;height:44px;border-radius:9px;border:0;background:var(--card2);color:var(--ouro);font-size:1.4rem;cursor:pointer}
+.dur button:disabled{opacity:.3;cursor:default}
+.dur .durTxt{text-align:center;line-height:1.2}
+.dur{transition:border-color .2s,box-shadow .2s}
+.dur.mais{border-color:var(--ouro);box-shadow:0 0 0 3px rgba(242,184,75,.18)}
+.dur .durTxt{flex:1;min-width:0}
+.dur .durTxt strong{font-size:clamp(1.3rem,5vw,1.8rem);line-height:1.15;display:block}
+.dur .durTxt strong .mais{color:var(--ouro)}
+.pills{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin-top:4px}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:.74rem;font-weight:700;white-space:nowrap}
+.pill.pad{background:#2a2236;color:#cdbfe0}
+.pill.ext{background:linear-gradient(135deg,var(--ouro),var(--ouro2));color:#1b1206}
+.estimativa .tit{font-weight:700;color:var(--ouro);margin-bottom:8px}
+.estimativa .l em{display:block;font-style:normal;color:var(--mut);font-size:.82rem;margin-top:2px}
+.estimativa .l.ext{color:var(--ouro)}
+.estimativa .nota{color:var(--mut);font-size:.85rem;padding:4px 0}
+form .btn{width:100%;margin-top:18px;text-align:center}
+.aviso{color:var(--mut);font-size:.85rem;text-align:center;margin-top:12px}
+footer{padding:36px 0 110px;text-align:center;color:var(--mut);font-size:.92rem}
+footer .links{display:flex;gap:18px;justify-content:center;margin-bottom:12px;flex-wrap:wrap}
+footer a{color:var(--ouro);text-decoration:none;font-weight:600}
+/* botão flutuante */
+.flut{position:fixed;right:16px;bottom:16px;z-index:9;display:flex;align-items:center;gap:8px;background:var(--zap);color:#04200f;font-weight:700;text-decoration:none;padding:13px 20px;border-radius:999px;box-shadow:0 6px 22px rgba(0,0,0,.5)}
+.vazio{display:none}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <img class="foto" id="foto" alt="Foto" src="" >
+    <h1 id="nome"></h1>
+    <p id="slogan"></p>
+    <div class="acoes">
+      <a class="btn" href="#orcamento">Pedir orçamento</a>
+      <a class="btn ghost" href="#shows">Ver formatos de show</a>
+    </div>
+  </div>
+</header>
+
+<div id="blocos"></div>
+
+<section id="shows">
+  <div class="wrap">
+    <h2>Formatos de show</h2>
+    <p class="sub">Escolha o que combina com o seu evento.</p>
+    <div class="grid" id="gridShows"></div>
+  </div>
+</section>
+
+<section id="secFotos" style="background:#0a0810">
+  <div class="wrap">
+    <h2>Fotos</h2>
+    <p class="sub">Toque para ampliar.</p>
+    <div class="fotos" id="fotos"></div>
+  </div>
+</section>
+
+<section id="secVideos">
+  <div class="wrap">
+    <h2>Vídeos</h2>
+    <p class="sub">Trechos de apresentações.</p>
+    <div class="videos" id="videos"></div>
+  </div>
+</section>
+
+<section id="secAudios" style="background:#0a0810">
+  <div class="wrap">
+    <h2>Ouça</h2>
+    <p class="sub">Gravações para você conhecer a voz e o estilo.</p>
+    <div id="audios"></div>
+  </div>
+</section>
+
+<div class="modal" id="conf" aria-hidden="true">
+  <div class="painel" role="dialog" aria-modal="true" aria-label="Confirme seu pedido">
+    <button class="fechar" id="cfechar" aria-label="Fechar">✕</button>
+    <h2>Confira seu pedido</h2>
+    <p class="sub">Veja se está tudo certo. Ao confirmar, abre o WhatsApp com estes dados prontos para enviar.</p>
+    <div id="cbody" class="resumo"></div>
+    <p class="aviso" style="text-align:left">Valor estimado. O valor final depende do local, da data e da estrutura.</p>
+    <div class="cbotoes">
+      <button type="button" class="btn ghost" id="cvoltar">Voltar e corrigir</button>
+      <button type="button" class="btn zap" id="cok">Confirmar e enviar pelo WhatsApp</button>
+    </div>
+  </div>
+</div>
+
+<div class="lightbox" id="lb"><img id="lbimg" alt=""></div>
+
+<div class="modal" id="modal" aria-hidden="true">
+  <div class="painel" role="dialog" aria-modal="true">
+    <button class="fechar" id="mfechar" aria-label="Fechar">✕</button>
+    <h2 id="mtitulo"></h2>
+    <p class="sub" id="mdesc"></p>
+    <div id="mcorpo"></div>
+    <a class="btn" id="morc" href="#orcamento">Pedir orçamento</a>
+  </div>
+</div>
+
+<section id="secRep">
+  <div class="wrap">
+    <h2>Repertório</h2>
+    <p class="sub">Toque num estilo para ouvir e assistir a músicas desse estilo. Se tiver um pedido especial, é só avisar.</p>
+    <div class="rep" id="rep"></div>
+  </div>
+</section>
+
+<section id="secDep" style="background:#0a0810">
+  <div class="wrap">
+    <h2>Quem já contratou</h2>
+    <p class="sub">&nbsp;</p>
+    <div id="deps"></div>
+  </div>
+</section>
+
+<section id="orcamento">
+  <div class="wrap">
+    <h2>Peça seu orçamento</h2>
+    <p class="sub">Preencha em 1 minuto. Ao enviar, abre o meu WhatsApp com tudo pronto.</p>
+    <form id="form" autocomplete="off">
+      <div class="linha">
+        <div>
+          <label for="tipo">Tipo de show</label>
+          <select id="tipo" required></select>
+        </div>
+        <div>
+          <label for="data">Data do evento</label>
+          <div class="combo">
+            <input type="text" id="data" inputmode="numeric" placeholder="dd/mm/aaaa" maxlength="10" required>
+            <button type="button" class="seta" id="dataBtn" aria-label="Abrir calendário">📅</button>
+            <div class="cal" id="cal" role="dialog" aria-label="Calendário"></div>
+          </div>
+        </div>
+      </div>
+      <div class="diaInfo" id="diaInfo">
+        <div id="diaNota"></div>
+        <label for="horaIni">Horário em que você quer começar (opcional)</label>
+        <input type="time" id="horaIni">
+        <div id="horaAviso"></div>
+      </div>
+      <div class="linha">
+        <div>
+          <label for="cidade">Cidade</label>
+          <div class="combo">
+            <input type="text" id="cidade" placeholder="Ex.: Conselheiro Lafaiete" required>
+            <button type="button" class="seta" id="cidadeBtn" aria-label="Ver cidades">▾</button>
+            <ul class="lista" id="cidadeLista"></ul>
+          </div>
+        </div>
+        <div>
+          <label for="local">Local / tipo de evento</label>
+          <div class="combo">
+            <input type="text" id="local" placeholder="Ex.: bar, casamento, aniversário">
+            <button type="button" class="seta" id="localBtn" aria-label="Ver opções">▾</button>
+            <ul class="lista" id="localLista"></ul>
+          </div>
+        </div>
+      </div>
+      <div class="linha">
+        <div><label for="seunome">Seu nome</label><input type="text" id="seunome" required></div>
+        <div><label for="fone">Seu telefone / WhatsApp</label><input type="tel" id="fone" inputmode="numeric" placeholder="(31) 99999-9999" maxlength="15" required></div>
+      </div>
+      <label for="pessoas">Nº aproximado de convidados</label>
+      <input type="number" id="pessoas" min="1" placeholder="Ex.: 80">
+
+      <div class="conta">
+        <span class="rot">Duração do show</span>
+        <div class="dur" id="durBox">
+          <button type="button" id="durMenos" aria-label="Diminuir 30 minutos">−</button>
+          <div class="durTxt"><strong id="durValor">2h30</strong><div class="pills" id="durPills"></div></div>
+          <button type="button" id="durMais" aria-label="Aumentar 30 minutos">+</button>
+        </div>
+        <div class="estimativa" id="estim"></div>
+      </div>
+
+      <label for="obs">Algo mais? (opcional)</label>
+      <textarea id="obs" placeholder="Músicas que gostaria, estrutura do local, horário..."></textarea>
+
+      <button class="btn zap" type="submit">Enviar pelo WhatsApp</button>
+      <p class="aviso">Você só envia a mensagem, sem compromisso. Respondo o quanto antes.</p>
+    </form>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="links" id="links"></div>
+    <div id="regiao"></div>
+  </div>
+</footer>
+
+<a class="flut" id="flut" href="#" target="_blank" rel="noopener">💬 WhatsApp</a>
+
+<script>
+/* ============================================================
+   >>> EDITE SÓ ESTE BLOCO PARA PERSONALIZAR O SITE <<<
+   ============================================================ */
+const CONFIG = {
+  nome: "Marcos Paulo",                  // aparece no topo
+  slogan: "Músico e cantor. Shows ao vivo para deixar a noite inesquecível.",
+  foto: "fotos/marcos-estudio.jpg",      // ex.: "foto.jpg" (coloque a imagem na mesma pasta)
+  whatsapp: "5531992879273",             // 55 + DDD + número, só números. Ex.: 5519999998888
+  instagram: "seuperfil",                // sem o @
+  regiao: "Atendo toda a região. Consulte outras cidades.",
+
+  mostrarEstimativa: true,               // true = mostra valor estimado antes de enviar; false = esconde
+
+  shows: [
+    { id:"banda",   nome:"Show com banda",       desc:"Banda completa, som e energia de palco.",
+      itens:["Voz + banda","Repertório de 3 a 4 horas","Equipamento de som incluso (consultar)"],
+      base:1500, acrescimo:150,
+      videos:[], audios:[], fotos:[] },   // ao clicar no quadro abre uma janela com isto (vídeos do YouTube ou "videos/arquivo.mp4")
+    { id:"acustico",nome:"Acústico (violão e voz)", desc:"Mais intimista, ideal para bares, jantares e casamentos.",
+      itens:["Voz + violão","Repertório de 2 a 3 horas","Equipamento de som incluso (consultar)"],
+      base:600,  acrescimo:75,
+      videos:[], audios:[], fotos:[] },
+    { id:"outro",   nome:"Outro formato",        desc:"Evento especial ou formação diferente? Montamos juntos.",
+      itens:["Sob consulta"], base:0, acrescimo:0,
+      videos:[], audios:[], fotos:[] }
+  ],
+  // AGENDA: seus shows já marcados. No calendário o dia ganha um pontinho e, ao tocar, a pessoa vê seus horários livres.
+  // (Depois o app Agenda Fácil vai preencher esta lista sozinho.) Só entram data e horários, nunca local, cliente ou valor.
+  // Cada show:  { data:"2027-03-20", inicio:"20:00", fim:"23:00", saida:"17:00" }
+  //   saida = hora em que você sai de casa (opcional; sem ela o site supõe deslocamento padrão)
+  //   livre = (opcional) janelas que VOCÊ define à mão, ex.: livre:["11:00-16:00"]  (vale no lugar do cálculo)
+  agenda: [],
+  agendaRegras: {
+    diaInicio:"08:00", diaFim:"23:00",   // faixa do dia em que você aceitaria tocar
+    preparoMin:60,        // folga antes de sair de casa
+    retornoMin:30,        // folga depois do show
+    deslocPadraoMin:60,   // deslocamento suposto quando o show não tem "saida"
+    janelaMinMin:150      // só mostra janela livre com pelo menos este tamanho (150 = 2h30)
+  },
+
+  anoMin: 2020,               // primeiro ano que o calendário deixa navegar (voltar)
+  anoMax: 2040,               // último ano que aparece no calendário de datas
+  // Obs.: no pedido de orçamento, dias que já passaram aparecem apagados (cliente só marca datas futuras).
+
+  // DURAÇÃO: o valor "base" de cada show já inclui esta duração (em minutos).
+  duracaoBaseMin: 150,        // 150 = 2h30
+  passoMin: 30,               // o cliente aumenta de 30 em 30 minutos
+  maxPassosExtra: 6,          // até quantos passos a mais (6 x 30 min = +3h)
+  // "acrescimo" (dentro de cada show) = quanto custa CADA passo extra de 30 min.
+
+  // Cidades da lista (a pessoa também pode digitar qualquer outra). Edite à vontade.
+  cidades: ["Conselheiro Lafaiete","Congonhas","Ouro Branco","Itaverava","Entre Rios de Minas",
+            "Casa Grande","Cristiano Otoni","Queluzito","Catas Altas da Noruega","Santana dos Montes",
+            "Desterro de Entre Rios","Carandaí","Piranga","Jeceaba","São Brás do Suaçuí","Belo Vale",
+            "Lagoa Dourada","Barbacena","Ouro Preto","Belo Horizonte"],
+  // Tipos de local/evento da lista (a pessoa também pode digitar o que quiser).
+  locais: ["Bar","Restaurante","Casamento","Aniversário","Formatura","Confraternização",
+           "Evento de empresa","Evento religioso","Chácara / sítio","Outro"],
+
+  // BLOCOS DE FOTO GRANDE (aparecem logo abaixo do topo, na ordem em que você escrever).
+  //  tipo:"lado"  -> foto grande de um lado e texto do outro (lado:"esq" ou "dir" = onde fica a foto)
+  //  tipo:"fundo" -> foto que fica parada no fundo enquanto a página rola, com texto por cima
+  // Ex.:
+  //  { tipo:"lado",  foto:"fotos/violao.jpg", lado:"esq", titulo:"Voz e violão", texto:"Um show intimista..." },
+  //  { tipo:"fundo", foto:"fotos/palco.jpg", titulo:"Energia de palco", texto:"Banda completa.", botao:true },
+  blocos: [
+    { tipo:"lado", foto:"fotos/marcos-estudio.jpg", pos:"38% center", lado:"esq", titulo:"Voz e violão",
+      texto:"Um show intimista, com repertório que todo mundo canta junto.\n\n(texto de exemplo, depois a gente escreve o seu)" },
+    { tipo:"fundo", foto:"fotos/marcos-estudio.jpg", titulo:"Música ao vivo, do seu jeito",
+      texto:"Casamentos, aniversários, bares e eventos.\nVamos montar o show ideal para a sua noite.", botao:true }
+  ],
+
+  // GALERIA (fotos pequenas, abrem grandes ao tocar). Ex.: ["fotos/show1.jpg","fotos/bar.jpg"]
+  // FOTOS: nomes dos arquivos dentro da pasta "fotos". Ex.: ["fotos/show1.jpg","fotos/bar.jpg"]
+  fotos: [],
+
+  // VÍDEOS: use o ID do YouTube (parte depois de v= na URL) OU um arquivo da pasta "videos".
+  // Ex.: ["dQw4w9WgXcQ", "videos/show.mp4"]   (vídeo pesado é melhor no YouTube)
+  videos: [],
+
+  // ÁUDIOS: arquivos da pasta "audios" (mp3). Ex.: [{titulo:"Minha versão de ...", arquivo:"audios/a.mp3"}]
+  audios: [],
+
+  // REPERTÓRIO: cada estilo vira um botão. Ao tocar, abre uma janela só desse estilo.
+  // Em cada estilo você pode ter (tudo opcional): desc, musicas, videos, audios, fotos.
+  //  videos: ID do YouTube ou arquivo (ex.: "videos/mpb.mp4")
+  //  audios: [{titulo:"Nome da música", arquivo:"audios/mpb1.mp3"}]
+  //  fotos:  ["fotos/mpb1.jpg"]
+  //  musicas: ["Nome da música 1","Nome da música 2"]   (lista de exemplos do que toco)
+  repertorio: [
+    { nome:"MPB",           desc:"Clássicos e novos nomes da música popular brasileira.",
+      musicas:["(exemplo) Música 1","(exemplo) Música 2","(exemplo) Música 3"], videos:[], audios:[], fotos:[] },
+    { nome:"Sertanejo",     desc:"", musicas:[], videos:[], audios:[], fotos:[] },
+    { nome:"Pop",           desc:"", musicas:[], videos:[], audios:[], fotos:[] },
+    { nome:"Rock nacional", desc:"", musicas:[], videos:[], audios:[], fotos:[] },
+    { nome:"Pagode",        desc:"", musicas:[], videos:[], audios:[], fotos:[] },
+    { nome:"Anos 80/90",    desc:"", musicas:[], videos:[], audios:[], fotos:[] },
+    { nome:"Samba",         desc:"", musicas:[], videos:[], audios:[], fotos:[] }
+  ],
+
+  depoimentos: [
+    // { texto:"Show incrível, todo mundo dançou!", autor:"Maria, casamento" }
+  ]
+};
+/* ============================================================ */
+
+const $ = id => document.getElementById(id);
+const brl = n => n.toLocaleString("pt-BR",{style:"currency",currency:"BRL",maximumFractionDigits:0});
+const fmtDur = min => { const h=Math.floor(min/60), m=min%60; return m ? h+"h"+String(m).padStart(2,"0") : h+"h" };
+const zapBase = "https://wa.me/" + CONFIG.whatsapp;
+
+// topo
+document.title = CONFIG.nome + " – Shows e Orçamento";
+$("nome").textContent = CONFIG.nome;
+$("slogan").textContent = CONFIG.slogan;
+if(CONFIG.foto){ $("foto").src = CONFIG.foto } else { $("foto").style.display="none" }
+$("regiao").textContent = CONFIG.regiao;
+$("flut").href = zapBase + "?text=" + encodeURIComponent("Olá! Vim pelo seu site e gostaria de conversar sobre um show.");
+
+// shows
+CONFIG.shows.forEach(s=>{
+  const d = document.createElement("div"); d.className="show";
+  const preco = (s.base>0 && CONFIG.mostrarEstimativa)
+    ? `<div class="preco">A partir de ${brl(s.base)}</div><small>${fmtDur(s.duracaoBaseMin||CONFIG.duracaoBaseMin)} de show${s.acrescimo>0?` · +${brl(s.acrescimo)} a cada ${CONFIG.passoMin} min extras`:""}</small>`
+    : `<div class="preco">Sob consulta</div>`;
+  d.innerHTML = `<h3>${s.nome}</h3><p>${s.desc}</p>${preco}<ul>${s.itens.map(i=>`<li>${i}</li>`).join("")}</ul><div class="ver">▶ Ver vídeos e detalhes</div>`;
+  d.tabIndex=0; d.setAttribute("role","button"); d.setAttribute("aria-label","Ver detalhes: "+s.nome);
+  d.addEventListener("click",()=>abreEstilo(s));
+  d.addEventListener("keydown",ev=>{ if(ev.key==="Enter"||ev.key===" "){ ev.preventDefault(); abreEstilo(s) } });
+  $("gridShows").appendChild(d);
+  const o = document.createElement("option"); o.value = s.id; o.textContent = s.nome; $("tipo").appendChild(o);
+});
+
+// blocos de foto grande
+CONFIG.blocos.forEach(b=>{
+  const s=document.createElement("section");
+  if(b.tipo==="fundo"){
+    s.className="fundo";
+    s.innerHTML=`<div class="bg" style="background-image:url('${b.foto}')"></div><div class="conteudo">${b.titulo?`<h2>${b.titulo}</h2>`:""}${b.texto?`<p>${b.texto}</p>`:""}${b.botao?`<a class="btn" href="#orcamento">Pedir orçamento</a>`:""}</div>`;
+  } else {
+    s.className="lado";
+    s.innerHTML=`<div class="caixa ${b.lado==="dir"?"dir":""}"><div class="img" style="background-image:url('${b.foto}');background-position:${b.pos||"center top"}"></div><div class="txt">${b.titulo?`<h2>${b.titulo}</h2>`:""}<p>${b.texto||""}</p></div></div>`;
+  }
+  $("blocos").appendChild(s);
+});
+
+// fotos
+if(CONFIG.fotos.length){
+  CONFIG.fotos.forEach(f=>{
+    const i=document.createElement("img"); i.src=f; i.loading="lazy"; i.alt="Foto";
+    i.onclick=()=>{ $("lbimg").src=f; $("lb").classList.add("on") };
+    $("fotos").appendChild(i);
+  });
+  $("lb").onclick=()=>$("lb").classList.remove("on");
+} else $("secFotos").classList.add("vazio");
+
+// vídeos (YouTube ou arquivo)
+if(CONFIG.videos.length){
+  CONFIG.videos.forEach(v=>{
+    const d=document.createElement("div"); d.className="vid";
+    d.innerHTML = /\.(mp4|webm|mov)$/i.test(v)
+      ? `<video controls preload="metadata" playsinline src="${v}"></video>`
+      : `<iframe loading="lazy" src="https://www.youtube.com/embed/${v}" allowfullscreen></iframe>`;
+    $("videos").appendChild(d);
+  });
+} else $("secVideos").classList.add("vazio");
+
+// áudios
+if(CONFIG.audios.length){
+  CONFIG.audios.forEach(a=>{
+    const d=document.createElement("div"); d.className="audio";
+    d.innerHTML=`<b>${a.titulo}</b><audio controls preload="none" src="${a.arquivo}"></audio>`;
+    $("audios").appendChild(d);
+  });
+} else $("secAudios").classList.add("vazio");
+
+// repertório
+const ehArquivoVideo = v => /\.(mp4|webm|mov)$/i.test(v);
+function fechaModal(){
+  $("modal").classList.remove("on"); $("modal").setAttribute("aria-hidden","true");
+  $("mcorpo").innerHTML=""; // para qualquer áudio/vídeo que esteja tocando
+  document.body.style.overflow="";
+}
+let tipoModal=null;
+function abreEstilo(e){
+  tipoModal = e.id || null;   // se for um formato de show, o botão "Pedir orçamento" já seleciona ele
+  $("mtitulo").textContent = e.nome;
+  $("mdesc").textContent = e.desc || "";
+  $("mdesc").style.display = e.desc ? "" : "none";
+  const c = $("mcorpo"); c.innerHTML="";
+  const bloco = (tit, el) => { const h=document.createElement("h3"); h.textContent=tit; c.appendChild(h); c.appendChild(el); };
+  if(e.itens && e.itens.length){
+    const d=document.createElement("div"); d.className="musicas";
+    e.itens.forEach(m=>{const s=document.createElement("span");s.textContent=m;d.appendChild(s)});
+    bloco("O que está incluso",d);
+  }
+  if(e.musicas && e.musicas.length){
+    const d=document.createElement("div"); d.className="musicas";
+    e.musicas.forEach(m=>{const s=document.createElement("span");s.textContent=m;d.appendChild(s)});
+    bloco("Músicas",d);
+  }
+  if(e.videos && e.videos.length){
+    const d=document.createElement("div"); d.className="videos";
+    e.videos.forEach(v=>{
+      const w=document.createElement("div"); w.className="vid";
+      w.innerHTML = ehArquivoVideo(v)
+        ? `<video controls preload="metadata" playsinline src="${v}"></video>`
+        : `<iframe loading="lazy" src="https://www.youtube.com/embed/${v}" allowfullscreen></iframe>`;
+      d.appendChild(w);
+    });
+    bloco("Vídeos",d);
+  }
+  if(e.audios && e.audios.length){
+    const d=document.createElement("div");
+    e.audios.forEach(a=>{
+      const w=document.createElement("div"); w.className="audio";
+      w.innerHTML=`<b>${a.titulo}</b><audio controls preload="none" src="${a.arquivo}"></audio>`;
+      d.appendChild(w);
+    });
+    bloco("Áudios",d);
+  }
+  if(e.fotos && e.fotos.length){
+    const d=document.createElement("div"); d.className="fotos";
+    e.fotos.forEach(f=>{
+      const i=document.createElement("img"); i.src=f; i.loading="lazy"; i.alt=e.nome;
+      i.onclick=()=>{ $("lbimg").src=f; $("lb").classList.add("on") };
+      d.appendChild(i);
+    });
+    bloco("Fotos",d);
+  }
+  const temMidia = (e.videos&&e.videos.length)||(e.audios&&e.audios.length)||(e.fotos&&e.fotos.length);
+  if(!temMidia){
+    const p=document.createElement("p"); p.className="vazio2"; p.textContent="Em breve, vídeos e áudios aqui. Se quiser ver ou ouvir algo específico, peça pelo orçamento.";
+    c.appendChild(p);
+  }
+  $("modal").classList.add("on"); $("modal").setAttribute("aria-hidden","false");
+  $("modal").scrollTop=0; document.body.style.overflow="hidden";
+}
+if(CONFIG.repertorio.length){
+  CONFIG.repertorio.forEach(r=>{
+    const b=document.createElement("button"); b.type="button"; b.textContent=r.nome;
+    b.onclick=()=>abreEstilo(r);
+    $("rep").appendChild(b);
+  });
+  $("mfechar").onclick=fechaModal;
+  $("morc").onclick=()=>{
+    if(tipoModal && CONFIG.shows.some(s=>s.id===tipoModal)){ $("tipo").value=tipoModal; $("tipo").dispatchEvent(new Event("input")); }
+    fechaModal();
+  };
+  $("modal").addEventListener("click",ev=>{ if(ev.target===$("modal")) fechaModal() });
+  document.addEventListener("keydown",ev=>{ if(ev.key==="Escape"){ if($("lb").classList.contains("on")) $("lb").classList.remove("on"); else fechaModal(); } });
+} else $("secRep").classList.add("vazio");
+
+// depoimentos
+if(CONFIG.depoimentos.length){
+  CONFIG.depoimentos.forEach(x=>{
+    const d=document.createElement("div"); d.className="dep";
+    d.innerHTML=`“${x.texto}”<b>${x.autor}</b>`; $("deps").appendChild(d);
+  });
+} else $("secDep").classList.add("vazio");
+
+// rodapé
+const links=[`<a href="${zapBase}" target="_blank" rel="noopener">WhatsApp</a>`];
+if(CONFIG.instagram) links.push(`<a href="https://instagram.com/${CONFIG.instagram}" target="_blank" rel="noopener">Instagram @${CONFIG.instagram}</a>`);
+$("links").innerHTML = links.join("");
+
+/* ---------- campos com lista (cidade e local): digitar OU escolher ---------- */
+function combo(inputId, btnId, listaId, itens){
+  const inp=$(inputId), btn=$(btnId), ul=$(listaId);
+  function fecha(){ ul.classList.remove("on") }
+  function mostra(filtro){
+    const f=(filtro||"").toLowerCase();
+    ul.innerHTML="";
+    itens.filter(i=>i.toLowerCase().includes(f)).forEach(i=>{
+      const li=document.createElement("li"); li.textContent=i;
+      li.addEventListener("mousedown",ev=>ev.preventDefault()); // não perde o foco do campo
+      li.addEventListener("click",()=>{ inp.value=i; fecha(); inp.dispatchEvent(new Event("input")); });
+      ul.appendChild(li);
+    });
+    const exato = ul.children.length===1 && ul.children[0].textContent.toLowerCase()===f && f!=="";
+    ul.classList.toggle("on", ul.children.length>0 && !exato);
+  }
+  btn.addEventListener("click",()=>{ ul.classList.contains("on") ? fecha() : mostra("") });
+  inp.addEventListener("input",()=>{ if(inp.value) mostra(inp.value); else fecha() });
+  document.addEventListener("click",ev=>{ if(!ev.target.closest("#"+listaId) && ev.target!==btn && ev.target!==inp) fecha() });
+  inp.addEventListener("keydown",ev=>{ if(ev.key==="Escape") fecha() });
+}
+combo("cidade","cidadeBtn","cidadeLista",CONFIG.cidades);
+combo("local","localBtn","localLista",CONFIG.locais);
+
+/* ---------- data: digitar OU escolher no calendário ---------- */
+const MESES=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+const hoje0=(()=>{const d=new Date();d.setHours(0,0,0,0);return d})();
+let vAno=hoje0.getFullYear(), vMes=hoje0.getMonth();
+const pad=n=>String(n).padStart(2,"0");
+function parseData(txt){
+  const m=/^(\d{2})\/(\d{2})\/(\d{4})$/.exec(txt); if(!m) return null;
+  const d=new Date(+m[3],+m[2]-1,+m[1]);
+  if(d.getFullYear()!==+m[3]||d.getMonth()!==+m[2]-1||d.getDate()!==+m[1]) return null;
+  return d;
+}
+function validaData(){
+  const v=$("data").value, d=parseData(v);
+  if(!v) $("data").setCustomValidity("");
+  else if(!d) $("data").setCustomValidity("Digite uma data válida, como 20/03/2027.");
+  else if(d<hoje0) $("data").setCustomValidity("Escolha uma data a partir de hoje.");
+  else if(d.getFullYear()>CONFIG.anoMax) $("data").setCustomValidity("Escolha uma data até "+CONFIG.anoMax+".");
+  else $("data").setCustomValidity("");
+}
+/* ---------- agenda: shows já marcados e horários livres ---------- */
+const isoDe = (a,m,d) => `${a}-${pad(m+1)}-${pad(d)}`;
+const toMin = hhmm => { const [h,m]=hhmm.split(":").map(Number); return h*60+(m||0) };
+const fmtHora = min => { const h=Math.floor(min/60)%24, m=min%60; return m ? `${h}h${pad(m)}` : `${h}h` };
+const showsDoDia = iso => (CONFIG.agenda||[]).filter(s=>s.data===iso);
+function janelasLivres(iso){
+  const sh=showsDoDia(iso), r=CONFIG.agendaRegras;
+  const manual=sh.find(s=>s.livre && s.livre.length);       // se você definiu a janela à mão, ela vale
+  let jan;
+  if(manual){ jan=manual.livre.map(x=>x.split("-").map(toMin)); }
+  else {
+    jan=[[toMin(r.diaInicio),toMin(r.diaFim)]];
+    sh.forEach(s=>{
+      const ini=toMin(s.inicio); let fim=toMin(s.fim); if(fim<=ini) fim+=1440;
+      const a=(s.saida ? toMin(s.saida) : ini - r.deslocPadraoMin) - r.preparoMin;   // até quando fico livre antes de sair
+      const b=fim + r.retornoMin;                                                    // a partir de quando fico livre depois
+      jan=jan.flatMap(([x,y])=> (b<=x || a>=y) ? [[x,y]] : [[x,Math.min(y,a)],[Math.max(x,b),y]].filter(([p,q])=>q>p));
+    });
+  }
+  return jan.filter(([x,y])=>y-x>=r.janelaMinMin);
+}
+function isoDoCampo(){ const d=parseData($("data").value); return d ? isoDe(d.getFullYear(),d.getMonth(),d.getDate()) : null }
+function checaHorario(){
+  const av=$("horaAviso"), v=$("horaIni").value, iso=isoDoCampo();
+  av.className=""; av.textContent="";
+  if(!v || !iso || !showsDoDia(iso).length) return;
+  const ini=toMin(v), fim=ini+duracaoMin();
+  const cabe=janelasLivres(iso).some(([x,y])=>ini>=x && fim<=y);
+  if(cabe){ av.className="ok"; av.textContent=`✅ Esse horário (${fmtHora(ini)} às ${fmtHora(fim)}) parece livre.`; }
+  else { av.className="warn"; av.textContent=`⚠ Esse horário (${fmtHora(ini)} às ${fmtHora(fim)}) pode bater com outro show. Pode enviar mesmo assim, eu confirmo com você.`; }
+}
+function atualizaDia(){
+  const iso=isoDoCampo(), box=$("diaInfo");
+  const sh=(iso && $("data").validity.valid) ? showsDoDia(iso) : [];
+  if(!sh.length){ box.classList.remove("on"); $("horaIni").value=""; checaHorario(); return }
+  const jan=janelasLivres(iso);
+  $("diaNota").innerHTML = `🎤 Neste dia já tenho show marcado. ` + (jan.length
+    ? `Mas tenho horário livre para outro: ${jan.map(([x,y])=>`<b>${fmtHora(x)} às ${fmtHora(y)}</b>`).join(" e ")}.`
+    : `Estou comprometido o dia todo, mas fale comigo que eu vejo se consigo.`);
+  box.classList.add("on"); checaHorario();
+}
+$("horaIni").addEventListener("input",checaHorario);
+
+let calModo="dias";   // "dias" | "meses" | "anos" | "dia" (painel de um dia com show)
+let calDia=null;
+function desenhaCal(){
+  const cal=$("cal"), sel=parseData($("data").value);
+  if(calModo==="dia"){
+    const [y,m,d]=calDia.split("-").map(Number), sh=showsDoDia(calDia), jan=janelasLivres(calDia);
+    let h=`<div class="topo"><button type="button" id="calVoltar" aria-label="Voltar ao calendário">‹</button><b style="text-transform:none">${d} de ${MESES[m-1]} de ${y}</b><span style="width:38px"></span></div><div class="diap">`;
+    h+=`<p>🎤 Neste dia já tenho ${sh.length>1 ? sh.length+" shows marcados" : "um show marcado"}.</p>`;
+    if(jan.length){
+      h+=`<p><b>Mas tenho horário livre para outro show:</b></p>`;
+      h+=jan.map(([x,z])=>`<div class="livre">✅ das <b>${fmtHora(x)}</b> às <b>${fmtHora(z)}</b></div>`).join("");
+      h+=`<p style="color:var(--mut);font-size:.82rem">O seu show precisa caber inteiro nessa janela. Eu confirmo tudo com você pelo WhatsApp.</p>`;
+    } else {
+      h+=`<div class="cheio">Neste dia já estou comprometido. Escolha outra data ou me chame mesmo assim, que eu vejo se consigo.</div>`;
+    }
+    h+=`<button type="button" class="btn" id="calEscolher">Escolher este dia</button></div>`;
+    cal.innerHTML=h; return;
+  }
+  if(calModo==="anos"){
+    let h=`<div class="topo"><b>Escolha o ano</b></div><div class="grade g3">`;
+    for(let a=CONFIG.anoMin; a<=CONFIG.anoMax; a++) h+=`<button type="button" class="opc ${a===vAno?"sel":""}" data-ano="${a}">${a}</button>`;
+    cal.innerHTML=h+`</div>`; return;
+  }
+  if(calModo==="meses"){
+    let h=`<div class="topo"><b>${vAno}</b></div><div class="grade g3">`;
+    MESES.forEach((m,i)=>{
+      h+=`<button type="button" class="opc ${i===vMes?"sel":""}" data-mes="${i}">${m.slice(0,3)}</button>`;
+    });
+    cal.innerHTML=h+`</div>`; return;
+  }
+  const primeiro=new Date(vAno,vMes,1), dias=new Date(vAno,vMes+1,0).getDate();
+  const noMesAtual = vAno===CONFIG.anoMin && vMes===0;   // primeiro mês navegável (jan do anoMin)
+  const noUltimo = vAno===CONFIG.anoMax && vMes===11;
+  let h=`<div class="topo"><button type="button" id="calAnt" aria-label="Mês anterior" ${noMesAtual?"disabled":""}>‹</button><button type="button" id="calTitulo" class="titulo" aria-label="Escolher mês e ano">${MESES[vMes]} ${vAno} ▾</button><button type="button" id="calProx" aria-label="Próximo mês" ${noUltimo?"disabled":""}>›</button></div><div class="grade">`;
+  ["D","S","T","Q","Q","S","S"].forEach(x=>h+=`<div class="sem">${x}</div>`);
+  for(let i=0;i<primeiro.getDay();i++) h+=`<div></div>`;
+  for(let d=1; d<=dias; d++){
+    const dt=new Date(vAno,vMes,d), passado=dt<hoje0;
+    const cls=["dia"]; if(+dt===+hoje0) cls.push("hoje"); if(sel && +dt===+sel) cls.push("sel");
+    if(!passado && showsDoDia(isoDe(vAno,vMes,d)).length) cls.push("tem");
+    h+=`<button type="button" class="${cls.join(" ")}" data-d="${d}" ${passado?"disabled":""}>${d}</button>`;
+  }
+  h+=`</div>`;
+  if((CONFIG.agenda||[]).length) h+=`<div class="leg"><i></i>Dia com show marcado, mas <b>pode ter horário livre</b>. Toque para ver.</div>`;
+  h+=`<div class="dica">Arraste para o lado ou use as setas · toque no mês para escolher o ano</div>`;
+  cal.innerHTML=h;
+}
+function mudaMes(delta){
+  if(delta<0 && vAno===CONFIG.anoMin && vMes===0) return;
+  if(delta>0 && vAno===CONFIG.anoMax && vMes===11) return;
+  vMes+=delta; if(vMes>11){vMes=0;vAno++} if(vMes<0){vMes=11;vAno--}
+  desenhaCal();
+}
+function abreCal(){
+  const sel=parseData($("data").value);
+  const base=(sel && sel>=hoje0)?sel:hoje0;       // abre no mês da data escolhida, ou no mês atual
+  vAno=base.getFullYear(); vMes=base.getMonth();
+  calModo="dias"; desenhaCal(); $("cal").classList.add("on");
+}
+function fechaCal(){ $("cal").classList.remove("on") }
+$("dataBtn").addEventListener("click",()=> $("cal").classList.contains("on") ? fechaCal() : abreCal());
+let mx=null, arrastou=false;
+$("cal").addEventListener("mousedown",ev=>{ if(ev.button===0){ mx=ev.clientX; arrastou=false } });
+document.addEventListener("mouseup",ev=>{
+  if(mx===null) return; const dx=ev.clientX-mx; mx=null;
+  if(Math.abs(dx)>50 && calModo==="dias"){ arrastou=true; mudaMes(dx<0?1:-1); setTimeout(()=>{arrastou=false},0) }
+});
+$("cal").addEventListener("click",ev=>{
+  if(arrastou) return;
+  const t=ev.target.closest("button"); if(!t) return;
+  if(t.id==="calAnt") mudaMes(-1);
+  else if(t.id==="calProx") mudaMes(1);
+  else if(t.id==="calTitulo"){ calModo="anos"; desenhaCal(); }
+  else if(t.dataset.ano){
+    vAno=+t.dataset.ano;
+    calModo="meses"; desenhaCal();
+  }
+  else if(t.dataset.mes!==undefined){ vMes=+t.dataset.mes; calModo="dias"; desenhaCal(); }
+  else if(t.id==="calVoltar"){ calModo="dias"; desenhaCal(); }
+  else if(t.id==="calEscolher"){
+    const [y,m,d]=calDia.split("-").map(Number);
+    $("data").value=`${pad(d)}/${pad(m)}/${y}`;
+    validaData(); fechaCal(); atualizaDia(); calModo="dias";
+  }
+  else if(t.dataset.d){
+    const iso=isoDe(vAno,vMes,+t.dataset.d);
+    if(showsDoDia(iso).length){ calDia=iso; calModo="dia"; desenhaCal(); }   // dia com show: mostra os horários livres antes de escolher
+    else {
+      $("data").value=`${pad(t.dataset.d)}/${pad(vMes+1)}/${vAno}`;
+      validaData(); fechaCal(); atualizaDia();
+    }
+  }
+});
+let tx=null;
+$("cal").addEventListener("touchstart",ev=>{ tx=ev.touches[0].clientX },{passive:true});
+$("cal").addEventListener("touchend",ev=>{
+  if(tx===null) return; const dx=ev.changedTouches[0].clientX-tx; tx=null;
+  if(Math.abs(dx)>50) mudaMes(dx<0?1:-1);
+},{passive:true});
+$("data").addEventListener("input",()=>{
+  let v=$("data").value.replace(/\D/g,"").slice(0,8);
+  if(v.length>4) v=v.slice(0,2)+"/"+v.slice(2,4)+"/"+v.slice(4);
+  else if(v.length>2) v=v.slice(0,2)+"/"+v.slice(2);
+  $("data").value=v; validaData(); atualizaDia();
+  if($("cal").classList.contains("on")){ const d=parseData(v); if(d&&d>=hoje0&&d.getFullYear()<=CONFIG.anoMax){vAno=d.getFullYear();vMes=d.getMonth()} calModo="dias"; desenhaCal(); }
+});
+$("data").addEventListener("focus",()=>{ if(window.matchMedia("(pointer:coarse)").matches===false) abreCal() });
+document.addEventListener("click",ev=>{
+  // composedPath guarda o caminho do clique mesmo se o botão clicado já foi redesenhado (era isso que fechava o calendário)
+  const dentro = ev.composedPath().includes($("cal"));
+  if(!dentro && ev.target!==$("dataBtn") && ev.target!==$("data")) fechaCal();
+});
+document.addEventListener("keydown",ev=>{ if(ev.key==="Escape") fechaCal() });
+
+/* ---------- duração (2h30 fixa + acréscimos de 30 em 30 min) e calculadora ---------- */
+let passos=0;
+const fmtAcr = min => min<60 ? min+" min" : fmtDur(min);
+const showAtual = () => CONFIG.shows.find(x=>x.id===$("tipo").value);
+function baseMin(){ const s=showAtual(); return (s && s.duracaoBaseMin) || CONFIG.duracaoBaseMin }   // cada show pode ter a sua duração padrão
+function duracaoMin(){ return baseMin() + passos*CONFIG.passoMin }
+function atualizaDur(){
+  $("durValor").innerHTML = passos===0
+    ? fmtDur(baseMin())
+    : `${fmtDur(baseMin())} <span class="mais">+ ${fmtAcr(passos*CONFIG.passoMin)}</span> = ${fmtDur(duracaoMin())}`;
+  $("durPills").innerHTML = passos===0
+    ? `<span class="pill pad">Duração padrão</span>`
+    : `<span class="pill pad">${fmtDur(baseMin())} = duração padrão</span><span class="pill ext">+ ${fmtAcr(passos*CONFIG.passoMin)} = acréscimo</span>`;
+  $("durBox").classList.toggle("mais", passos>0);
+  $("durMenos").disabled = passos<=0;
+  $("durMais").disabled = passos>=CONFIG.maxPassosExtra;
+  estimar();
+  checaHorario();   // o horário desejado + a duração precisam caber na janela livre
+}
+$("durMenos").addEventListener("click",()=>{ if(passos>0){passos--;atualizaDur()} });
+$("durMais").addEventListener("click",()=>{ if(passos<CONFIG.maxPassosExtra){passos++;atualizaDur()} });
+
+function estimar(){
+  const s = showAtual();
+  const box = $("estim");
+  if(!CONFIG.mostrarEstimativa || !s || s.base<=0){ box.style.display="none"; return null }
+  const extra = passos*s.acrescimo;
+  const total = s.base + extra;
+  let h = `<div class="tit">Como calculamos: ${s.nome}</div>`;
+  h += `<div class="l"><span>Show de ${fmtDur(baseMin())}<em>duração padrão, valor fixo</em></span><b>${brl(s.base)}</b></div>`;
+  if(passos>0){
+    h += `<div class="l ext"><span>Acréscimo de ${fmtAcr(passos*CONFIG.passoMin)}<em>${passos} × ${CONFIG.passoMin} min × ${brl(s.acrescimo)}</em></span><b>+ ${brl(extra)}</b></div>`;
+  } else {
+    h += `<div class="nota">Quer mais tempo de show? Cada ${CONFIG.passoMin} minutos a mais custa ${brl(s.acrescimo)} neste formato. É só tocar no <b>+</b> em "Duração do show".</div>`;
+  }
+  h += `<div class="l total"><span>Total estimado (show de ${fmtDur(duracaoMin())})</span><strong>${brl(total)}</strong></div>`;
+  h += `<small>Estimativa. O valor final depende do local, da data e da estrutura.</small>`;
+  box.style.display="block"; box.innerHTML=h;
+  return total;
+}
+$("tipo").addEventListener("input",atualizaDur);
+atualizaDur();
+
+/* ---------- telefone do cliente ---------- */
+$("fone").addEventListener("input",()=>{
+  const d=$("fone").value.replace(/\D/g,"").slice(0,11);
+  let v=d;
+  if(d.length>6) v=`(${d.slice(0,2)}) ${d.slice(2, d.length>10?7:6)}-${d.slice(d.length>10?7:6)}`;
+  else if(d.length>2) v=`(${d.slice(0,2)}) ${d.slice(2)}`;
+  else if(d.length>0) v=`(${d}`;
+  $("fone").value=v;
+  $("fone").setCustomValidity(d.length===10||d.length===11 ? "" : "Digite o telefone com DDD, ex.: (31) 99999-9999.");
+});
+
+// enviar
+$("form").addEventListener("submit", e=>{
+  e.preventDefault();
+  const s = CONFIG.shows.find(x=>x.id===$("tipo").value);
+  const dt = $("data").value;
+  const total = estimar();
+  const durTxt = passos===0 ? `${fmtDur(duracaoMin())} (padrão)` : `${fmtDur(duracaoMin())} (${fmtDur(baseMin())} padrão + ${fmtAcr(passos*CONFIG.passoMin)} de acréscimo)`;
+  const linhas = [
+    `Olá! Meu nome é ${$("seunome").value}. Gostaria de um orçamento:`,
+    ``,
+    `🎤 Show: ${s.nome}`,
+    `📅 Data: ${dt}`,
+    `⏱ Duração: ${durTxt}`,
+    `📍 Cidade: ${$("cidade").value}`,
+    `📞 Contato: ${$("fone").value}`
+  ];
+  const isoSel=isoDoCampo(), temShow=!!(isoSel && showsDoDia(isoSel).length), hIni=temShow ? $("horaIni").value : "";
+  const janTxt = temShow ? (janelasLivres(isoSel).map(([x,y])=>`${fmtHora(x)} às ${fmtHora(y)}`).join(" e ") || "nenhuma") : "";
+  if(hIni) linhas.push(`🕒 Horário de início desejado: ${fmtHora(toMin(hIni))}`);
+  if(temShow) linhas.push(`ℹ️ Dia em que você já tem show (horário livre mostrado no site: ${janTxt})`);
+  if($("local").value) linhas.push(`🏠 Local/evento: ${$("local").value}`);
+  if($("pessoas").value) linhas.push(`👥 Convidados: ${$("pessoas").value}`);
+  if($("obs").value) linhas.push(`📝 Obs: ${$("obs").value}`);
+  if(total){
+    const extra = passos*s.acrescimo;
+    linhas.push(``, `💰 Estimativa vista no site: ${brl(s.base)} (show de ${fmtDur(baseMin())})` + (passos>0 ? ` + ${brl(extra)} (acréscimo de ${fmtAcr(passos*CONFIG.passoMin)}) = ${brl(total)}` : ``));
+  }
+  msgPendente = zapBase + "?text=" + encodeURIComponent(linhas.join("\n"));
+
+  /* ----- tela de confirmação: mostra tudo que a pessoa preencheu ----- */
+  const esc = t => String(t).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const linha = (rot,val) => `<div class="rl"><span>${rot}</span><b>${esc(val)}</b></div>`;
+  let h = `<h3>Seus dados</h3>`;
+  h += linha("Tipo de show", s.nome);
+  h += linha("Data do evento", dt);
+  if(hIni) h += linha("Horário de início", fmtHora(toMin(hIni)) + " (termina por volta de " + fmtHora(toMin(hIni)+duracaoMin()) + ")");
+  if(temShow) h += `<div class="rl"><span>Aviso sobre a data<em>horário livre: ${esc(janTxt)}</em></span><b>Já tenho show neste dia. Confirmo o horário com você.</b></div>`;
+  h += linha("Cidade", $("cidade").value);
+  if($("local").value) h += linha("Local / tipo de evento", $("local").value);
+  h += linha("Seu nome", $("seunome").value);
+  h += linha("Telefone", $("fone").value);
+  if($("pessoas").value) h += linha("Nº de convidados", $("pessoas").value);
+
+  h += `<h3>Duração e valor</h3>`;
+  if(total){
+    const extra = passos*s.acrescimo;
+    h += `<div class="rl"><span>Show de ${fmtDur(baseMin())}<em>duração padrão</em></span><b>${brl(s.base)}</b></div>`;
+    if(passos>0) h += `<div class="rl ext"><span>Acréscimo de ${fmtAcr(passos*CONFIG.passoMin)}<em>${passos} × ${CONFIG.passoMin} min × ${brl(s.acrescimo)}</em></span><b>+ ${brl(extra)}</b></div>`;
+    else h += `<div class="rl"><span>Acréscimo<em>nenhum</em></span><b>${brl(0)}</b></div>`;
+    h += `<div class="rl tot"><span>Total estimado<em>show de ${fmtDur(duracaoMin())}</em></span><strong>${brl(total)}</strong></div>`;
+  } else {
+    h += linha("Duração do show", passos===0 ? `${fmtDur(duracaoMin())} (padrão)` : `${fmtDur(duracaoMin())} (${fmtDur(baseMin())} padrão + ${fmtAcr(passos*CONFIG.passoMin)} de acréscimo)`);
+    h += linha("Valor", "Sob consulta");
+  }
+  if($("obs").value.trim()){ h += `<h3>Algo mais</h3><div class="obs">${esc($("obs").value.trim())}</div>`; }
+  $("cbody").innerHTML = h;
+  $("conf").classList.add("on"); $("conf").scrollTop=0; document.body.style.overflow="hidden";
+});
+let msgPendente=null;
+function fechaConf(){ $("conf").classList.remove("on"); document.body.style.overflow="" }
+$("cvoltar").onclick=fechaConf;
+$("cfechar").onclick=fechaConf;
+$("conf").addEventListener("click",ev=>{ if(ev.target===$("conf")) fechaConf() });
+$("cok").onclick=()=>{ if(msgPendente){ window.open(msgPendente,"_blank"); } fechaConf(); };
+document.addEventListener("keydown",ev=>{ if(ev.key==="Escape" && $("conf").classList.contains("on")) fechaConf() });
+</script>
+</body>
+</html>
