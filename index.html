@@ -379,19 +379,19 @@ const CONFIG = {
   mostrarEstimativa: false,              // true = mostra valor estimado antes de enviar; false = esconde
 
   shows: [
-    { id:"completa",nome:"Banda completa", desc:"Voz, violão, bateria, contrabaixo e sanfona. Formação mais cheia, som e energia de palco.",
+    { id:"completa",nome:"Banda completa", desc:"Voz, violão, bateria, contrabaixo e sanfona. Formação mais cheia, som e energia de palco.", formacao:"Voz, violão, bateria, contrabaixo e sanfona",
       itens:["Repertório de até 3 horas de show","Equipamento de som incluso (consultar): dependendo do evento, o valor pode subir se for preciso alugar o som"],
       base:2500, acrescimo:500,
       videos:[], audios:[], fotos:[] },
-    { id:"banda",   nome:"Banda", desc:"2 vozes, 2 violões, bateria e contrabaixo.",
+    { id:"banda",   nome:"Banda", desc:"Voz, violão, bateria e contrabaixo.", formacao:"Voz, violão, bateria e contrabaixo",
       itens:["Repertório de até 3 horas de show","Equipamento de som incluso (consultar): dependendo do evento, o valor pode subir se for preciso alugar o som"],
       base:2000, acrescimo:300,
       videos:[], audios:[], fotos:[] },   // ao clicar no quadro abre uma janela com isto (vídeos do YouTube ou "videos/arquivo.mp4")
-    { id:"enxuta",  nome:"Banda enxuta", desc:"1 voz, 1 violão, bateria e contrabaixo.",
+    { id:"enxuta",  nome:"Banda enxuta", desc:"Voz, violão, bateria e contrabaixo.", formacao:"Voz, violão, bateria e contrabaixo",
       itens:["Repertório de até 3 horas de show","Equipamento de som incluso (consultar): dependendo do evento, o valor pode subir se for preciso alugar o som"],
       base:1500, acrescimo:150,
       videos:[], audios:[], fotos:[] },
-    { id:"acustico",nome:"Acústico", desc:"1 violão e 1 voz.",
+    { id:"acustico",nome:"Acústico", desc:"Violão e voz.", formacao:"Violão e voz",
       itens:["Repertório de 2 a 3 horas de show","Equipamento de som incluso (consultar): dependendo do evento, o valor pode subir se for preciso alugar o som"],
       base:800,  acrescimo:80,
       videos:[], audios:[], fotos:[] },
@@ -946,6 +946,7 @@ $("form").addEventListener("submit", e=>{
     `Olá! Meu nome é ${$("seunome").value}. Gostaria de um orçamento:`,
     ``,
     `🎤 Show: ${s.nome}`,
+    ...(s.formacao ? [`🎸 Formação: ${s.formacao}`] : []),
     `📅 Data: ${dt}`,
     `⏱ Duração: ${durTxt}`,
     `📍 Cidade: ${$("cidade").value}`,
@@ -969,6 +970,7 @@ $("form").addEventListener("submit", e=>{
   const linha = (rot,val) => `<div class="rl"><span>${rot}</span><b>${esc(val)}</b></div>`;
   let h = `<h3>Seus dados</h3>`;
   h += linha("Tipo de show", s.nome);
+  if(s.formacao) h += linha("Formação", s.formacao);
   h += linha("Data do evento", dt);
   if(hIni) h += linha("Horário de início", fmtHora(toMin(hIni)) + " (termina por volta de " + fmtHora(toMin(hIni)+duracaoMin()) + ")");
   if(temShow) h += `<div class="rl"><span>Aviso sobre a data<em>horário livre: ${esc(janTxt)}</em></span><b>Já tenho show neste dia. Confirmo o horário com você.</b></div>`;
