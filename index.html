@@ -395,7 +395,7 @@ const CONFIG = {
   agendaRegras: {
     diaInicio:"08:00", diaFim:"23:00",   // faixa do dia em que você aceitaria tocar
     preparoMin:60,        // folga antes de sair de casa
-    retornoMin:30,        // folga depois do show
+    retornoMin:180,       // folga depois do show (180 = 3h para voltar, banho, trocar de roupa e sair de novo)
     deslocPadraoMin:60,   // deslocamento suposto quando o show não tem "saida"
     janelaMinMin:150      // só mostra janela livre com pelo menos este tamanho (150 = 2h30)
   },
@@ -695,6 +695,13 @@ function janelasLivres(iso){
   }
   return jan.filter(([x,y])=>y-x>=r.janelaMinMin);
 }
+// "a partir das 18h" (janela que vai até o fim do dia) ou "das 8h às 10h30"
+function descJan([x,y]){ return y>=toMin(CONFIG.agendaRegras.diaFim) ? `a partir das <b>${fmtHora(x)}</b>` : `das <b>${fmtHora(x)}</b> às <b>${fmtHora(y)}</b>`; }
+function quandoShows(iso){
+  const sh=showsDoDia(iso).slice().sort((p,q)=>toMin(p.inicio)-toMin(q.inicio));
+  const horas=sh.map(s=>fmtHora(toMin(s.inicio)));
+  return sh.length>1 ? `${sh.length} shows (às ${horas.join(" e às ")})` : `um show às ${horas[0]}`;
+}
 function isoDoCampo(){ const d=parseData($("data").value); return d ? isoDe(d.getFullYear(),d.getMonth(),d.getDate()) : null }
 function checaHorario(){
   const av=$("horaAviso"), v=$("horaIni").value, iso=isoDoCampo();
@@ -719,7 +726,7 @@ function atualizaDia(){
   $("trocarData").hidden = !liberado;
   if(!sh.length || lotado){ box.classList.remove("on"); $("horaIni").value=""; checaHorario(); return }
   const jan=janelasLivres(iso);
-  $("diaNota").innerHTML = `🎤 Neste dia já tenho show marcado. Mas tenho horário livre para outro: ${jan.map(([x,y])=>`<b>${fmtHora(x)} às ${fmtHora(y)}</b>`).join(" e ")}.`;
+  $("diaNota").innerHTML = `🎤 Neste dia eu já tenho ${quandoShows(iso)}. Mas consigo atender ${jan.map(descJan).join(" ou ")}.`;
   box.classList.add("on"); checaHorario();
 }
 $("trocarData").addEventListener("click",()=>{
@@ -735,10 +742,10 @@ function desenhaCal(){
   if(calModo==="dia"){
     const [y,m,d]=calDia.split("-").map(Number), sh=showsDoDia(calDia), jan=janelasLivres(calDia);
     let h=`<div class="topo"><button type="button" id="calVoltar" aria-label="Voltar ao calendário">‹</button><b style="text-transform:none">${d} de ${MESES[m-1]} de ${y}</b><span style="width:38px"></span></div><div class="diap">`;
-    h+=`<p>🎤 Neste dia já tenho ${sh.length>1 ? sh.length+" shows marcados" : "um show marcado"}.</p>`;
+    h+=`<p>🎤 Neste dia eu já tenho ${quandoShows(calDia)}.</p>`;
     if(jan.length){
-      h+=`<p><b>Mas tenho horário livre para outro show:</b></p>`;
-      h+=jan.map(([x,z])=>`<div class="livre">✅ das <b>${fmtHora(x)}</b> às <b>${fmtHora(z)}</b></div>`).join("");
+      h+=`<p><b>Mas consigo atender neste horário:</b></p>`;
+      h+=jan.map(j=>`<div class="livre">✅ ${descJan(j)}</div>`).join("");
       h+=`<p style="color:var(--mut);font-size:.82rem">O seu show precisa caber inteiro nessa janela. Eu confirmo tudo com você pelo WhatsApp.</p>`;
     } else {
       h+=`<div class="cheio">😕 <b>Essa data não está disponível.</b> Neste dia já estou comprometido e não tenho horário livre. Escolha outra data. Se for muito importante, me chame no WhatsApp que eu vejo se consigo.</div>`;
