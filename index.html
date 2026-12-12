@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Músico e Cantor – Shows e Orçamento</title>
-<meta name="description" content="Shows com banda, acústico (violão e voz) e mais. Peça seu orçamento em 1 minuto.">
+<meta name="description" content="Show com banda, banda enxuta, acústico (violão e voz) e mais. Peça seu orçamento em 1 minuto.">
 <style>
 :root{--bg:#0e0b12;--card:#1a1522;--card2:#241c2e;--txt:#f3eef8;--mut:#a79bb5;--ouro:#f2b84b;--ouro2:#ff8a3d;--zap:#25d366}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -368,19 +368,23 @@ const CONFIG = {
   slogan: "Músico e cantor. Shows ao vivo para deixar a noite inesquecível.",
   foto: "fotos/marcos-estudio.jpg",      // ex.: "foto.jpg" (coloque a imagem na mesma pasta)
   whatsapp: "5531992879273",             // 55 + DDD + número, só números. Ex.: 5519999998888
-  instagram: "seuperfil",                // sem o @
+  instagram: "MarcosPauloCantor",                // sem o @
   regiao: "Atendo toda a região. Consulte outras cidades.",
 
   mostrarEstimativa: true,               // true = mostra valor estimado antes de enviar; false = esconde
 
   shows: [
-    { id:"banda",   nome:"Show com banda",       desc:"Banda completa, som e energia de palco.",
-      itens:["Voz + banda","Repertório de 3 a 4 horas","Equipamento de som incluso (consultar)"],
-      base:1500, acrescimo:150,
+    { id:"banda",   nome:"Banda completa",       desc:"Banda completa, som e energia de palco.",
+      itens:["Voz (2 vozes) + bateria, contrabaixo e 2 violões","Repertório de 3 a 4 horas","Equipamento de som incluso (consultar)"],
+      base:2000, acrescimo:200,
       videos:[], audios:[], fotos:[] },   // ao clicar no quadro abre uma janela com isto (vídeos do YouTube ou "videos/arquivo.mp4")
+    { id:"enxuta",  nome:"Banda enxuta",         desc:"Formação mais compacta, com a pegada de banda.",
+      itens:["Voz + violão, bateria e contrabaixo","Repertório de 3 a 4 horas","Equipamento de som incluso (consultar)"],
+      base:1500, acrescimo:150,
+      videos:[], audios:[], fotos:[] },
     { id:"acustico",nome:"Acústico (violão e voz)", desc:"Mais intimista, ideal para bares, jantares e casamentos.",
       itens:["Voz + violão","Repertório de 2 a 3 horas","Equipamento de som incluso (consultar)"],
-      base:600,  acrescimo:75,
+      base:800,  acrescimo:80,
       videos:[], audios:[], fotos:[] },
     { id:"outro",   nome:"Outro formato",        desc:"Evento especial ou formação diferente? Montamos juntos.",
       itens:["Sob consulta"], base:0, acrescimo:0,
