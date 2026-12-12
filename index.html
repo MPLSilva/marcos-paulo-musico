@@ -699,8 +699,8 @@ function janelasLivres(iso){
 function descJan([x,y]){ return y>=toMin(CONFIG.agendaRegras.diaFim) ? `a partir das <b>${fmtHora(x)}</b>` : `das <b>${fmtHora(x)}</b> às <b>${fmtHora(y)}</b>`; }
 function quandoShows(iso){
   const sh=showsDoDia(iso).slice().sort((p,q)=>toMin(p.inicio)-toMin(q.inicio));
-  const horas=sh.map(s=>fmtHora(toMin(s.inicio)));
-  return sh.length>1 ? `${sh.length} shows (às ${horas.join(" e às ")})` : `um show às ${horas[0]}`;
+  const faixas=sh.map(s=>`das ${fmtHora(toMin(s.inicio))} às ${fmtHora(toMin(s.fim))}`);
+  return sh.length>1 ? `${sh.length} shows (${faixas.join(" e ")})` : `um show ${faixas[0]}`;
 }
 function isoDoCampo(){ const d=parseData($("data").value); return d ? isoDe(d.getFullYear(),d.getMonth(),d.getDate()) : null }
 function checaHorario(){
