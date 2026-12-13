@@ -336,16 +336,16 @@ footer a{color:var(--ouro);text-decoration:none;font-weight:600}
       </div>
       <div class="linha">
         <div>
-          <label for="local">Local (opcional)</label>
+          <label for="local">Local</label>
           <div class="combo">
-            <input type="text" id="local" placeholder="Ex.: restaurante">
+            <input type="text" id="local" placeholder="Ex.: restaurante" required>
             <button type="button" class="seta" id="localBtn" aria-label="Ver opções">▾</button>
             <ul class="lista" id="localLista"></ul>
           </div>
         </div>
         <div>
-          <label for="pessoas">Nº aproximado de convidados (opcional)</label>
-          <input type="number" id="pessoas" min="1" placeholder="Ex.: 80">
+          <label for="pessoas">Nº aproximado de convidados</label>
+          <input type="number" id="pessoas" min="1" placeholder="Ex.: 80" required>
         </div>
       </div>
       <div class="linha">
@@ -961,7 +961,7 @@ $("fone").addEventListener("input",()=>{
 });
 
 // enviar
-const CAMPOS_OBRIG=[["data","Data do evento"],["tipo","Tipo de show"],["cidade","Cidade"],["evento","Tipo de evento"],["seunome","Seu nome"],["fone","Telefone / WhatsApp"]];
+const CAMPOS_OBRIG=[["data","Data do evento"],["tipo","Tipo de show"],["cidade","Cidade"],["evento","Tipo de evento"],["local","Local"],["seunome","Seu nome"],["fone","Telefone / WhatsApp"],["pessoas","Nº de convidados"]];
 document.querySelectorAll("#form input, #form select").forEach(el=>el.addEventListener("input",()=>{ el.classList.remove("erro"); $("faltou").hidden=true }));
 $("form").addEventListener("submit", e=>{
   e.preventDefault();
