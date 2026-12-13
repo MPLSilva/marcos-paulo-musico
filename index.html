@@ -670,7 +670,7 @@ if(CONFIG.depoimentos.length){
 } else $("secDep").classList.add("vazio");
 
 // rodapé
-const links=[`<a href="${zapBase}" target="_blank" rel="noopener">WhatsApp</a>`];
+const links=[];   // sem link de WhatsApp no rodapé: a conversa começa pelo pedido de orçamento (o número está no Instagram)
 if(CONFIG.instagram) links.push(`<a href="https://instagram.com/${CONFIG.instagram}" target="_blank" rel="noopener">Instagram @${CONFIG.instagram}</a>`);
 $("links").innerHTML = links.join("");
 
