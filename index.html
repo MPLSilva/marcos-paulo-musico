@@ -106,6 +106,9 @@ form{background:var(--card);border-radius:20px;padding:24px;border:1px solid #2e
 .linha{display:grid;gap:14px;grid-template-columns:1fr 1fr}
 @media(max-width:560px){.linha{grid-template-columns:1fr}}
 label{display:block;font-size:.88rem;color:var(--mut);margin:14px 0 6px}
+input.erro,select.erro,textarea.erro{border-color:#ff6b6b;box-shadow:0 0 0 2px rgba(255,107,107,.25)}
+.faltou{background:#3a1620;border:1px solid #ff6b6b;color:#ffd6d6;padding:12px 14px;border-radius:12px;margin:14px 0 0;font-size:.95rem}
+.faltou b{color:#fff}
 input,select,textarea{width:100%;padding:13px;border-radius:12px;border:1px solid #3a2f47;background:#120e18;color:var(--txt);font-size:1rem;font-family:inherit}
 textarea{min-height:80px;resize:vertical}
 .conta{margin-top:18px;border:1px dashed var(--ouro);border-radius:16px;background:#120e18;overflow:hidden}
@@ -289,7 +292,7 @@ footer a{color:var(--ouro);text-decoration:none;font-weight:600}
   <div class="wrap">
     <h2>Peça seu orçamento</h2>
     <p class="sub">Primeiro escolha a data, para ver se estou livre. Depois é só preencher e enviar: abre o meu WhatsApp com tudo pronto.</p>
-    <form id="form" autocomplete="off">
+    <form id="form" autocomplete="off" novalidate>
       <div id="passoData">
         <label for="data">Data do evento</label>
         <div class="combo">
@@ -319,21 +322,32 @@ footer a{color:var(--ouro);text-decoration:none;font-weight:600}
           </div>
         </div>
         <div>
-          <label for="local">Local / tipo de evento</label>
+          <label for="evento">Tipo de evento</label>
           <div class="combo">
-            <input type="text" id="local" placeholder="Ex.: bar, casamento, aniversário">
+            <input type="text" id="evento" placeholder="Ex.: casamento, aniversário" required>
+            <button type="button" class="seta" id="eventoBtn" aria-label="Ver opções">▾</button>
+            <ul class="lista" id="eventoLista"></ul>
+          </div>
+        </div>
+      </div>
+      <div class="linha">
+        <div>
+          <label for="local">Local</label>
+          <div class="combo">
+            <input type="text" id="local" placeholder="Ex.: casa, restaurante, galpão" required>
             <button type="button" class="seta" id="localBtn" aria-label="Ver opções">▾</button>
             <ul class="lista" id="localLista"></ul>
           </div>
+        </div>
+        <div>
+          <label for="pessoas">Nº aproximado de convidados</label>
+          <input type="number" id="pessoas" min="1" placeholder="Ex.: 80">
         </div>
       </div>
       <div class="linha">
         <div><label for="seunome">Seu nome</label><input type="text" id="seunome" required></div>
         <div><label for="fone">Seu telefone / WhatsApp</label><input type="tel" id="fone" inputmode="numeric" placeholder="(31) 99999-9999" maxlength="15" required></div>
       </div>
-      <label for="pessoas">Nº aproximado de convidados</label>
-      <input type="number" id="pessoas" min="1" placeholder="Ex.: 80">
-
       <div class="conta">
         <span class="rot">Duração do show</span>
         <div class="dur" id="durBox">
@@ -347,6 +361,7 @@ footer a{color:var(--ouro);text-decoration:none;font-weight:600}
       <label for="obs">Algo mais? (opcional)</label>
       <textarea id="obs" placeholder="Músicas que gostaria, estrutura do local, horário..."></textarea>
 
+      <div class="faltou" id="faltou" hidden></div>
       <button class="btn zap" type="submit">Enviar pelo WhatsApp</button>
       <p class="aviso">Você só envia a mensagem, sem compromisso. Respondo o quanto antes.</p>
       </div>
@@ -429,8 +444,9 @@ const CONFIG = {
             "Desterro de Entre Rios","Carandaí","Piranga","Jeceaba","São Brás do Suaçuí","Belo Vale",
             "Lagoa Dourada","Barbacena","Ouro Preto","Belo Horizonte"],
   // Tipos de local/evento da lista (a pessoa também pode digitar o que quiser).
-  locais: ["Bar","Restaurante","Casamento","Aniversário","Formatura","Confraternização",
-           "Evento de empresa","Evento religioso","Chácara / sítio","Outro"],
+  locais: ["Em casa","Restaurante","Bar","Galpão","Salão de festas","Chácara / sítio","Ao ar livre","Clube","Hotel / pousada","Outro"],
+  // Tipos de evento (a pessoa também pode digitar o que quiser).
+  eventos: ["Casamento","Aniversário","Formatura","Confraternização","Festa de família","Evento de empresa","Evento religioso","Inauguração","Show em bar / restaurante","Outro"],
 
   // BLOCOS DE FOTO GRANDE (aparecem logo abaixo do topo, na ordem em que você escrever).
   //  tipo:"lado"  -> foto grande de um lado e texto do outro (lado:"esq" ou "dir" = onde fica a foto)
@@ -674,6 +690,7 @@ function combo(inputId, btnId, listaId, itens){
 }
 combo("cidade","cidadeBtn","cidadeLista",CONFIG.cidades);
 combo("local","localBtn","localLista",CONFIG.locais);
+combo("evento","eventoBtn","eventoLista",CONFIG.eventos);
 
 /* ---------- data: digitar OU escolher no calendário ---------- */
 const MESES=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
@@ -936,8 +953,20 @@ $("fone").addEventListener("input",()=>{
 });
 
 // enviar
+const CAMPOS_OBRIG=[["data","Data do evento"],["tipo","Tipo de show"],["cidade","Cidade"],["evento","Tipo de evento"],["local","Local"],["seunome","Seu nome"],["fone","Telefone / WhatsApp"]];
+document.querySelectorAll("#form input, #form select").forEach(el=>el.addEventListener("input",()=>{ el.classList.remove("erro"); $("faltou").hidden=true }));
 $("form").addEventListener("submit", e=>{
   e.preventDefault();
+  const faltam=CAMPOS_OBRIG.filter(([id])=>!String($(id).value||"").trim());
+  CAMPOS_OBRIG.forEach(([id])=>$(id).classList.toggle("erro", faltam.some(f=>f[0]===id)));
+  if(faltam.length){
+    $("faltou").innerHTML="Faltou preencher: <b>"+faltam.map(f=>f[1]).join("</b>, <b>")+"</b>.";
+    $("faltou").hidden=false;
+    $(faltam[0][0]).scrollIntoView({behavior:"smooth",block:"center"});
+    return;
+  }
+  $("faltou").hidden=true;
+  if(!$("form").checkValidity()){ $("form").reportValidity(); return; }
   const s = CONFIG.shows.find(x=>x.id===$("tipo").value);
   const dt = $("data").value;
   const total = estimar();
@@ -956,7 +985,8 @@ $("form").addEventListener("submit", e=>{
   const janTxt = temShow ? (janelasLivres(isoSel).map(([x,y])=>`${fmtHora(x)} às ${fmtHora(y)}`).join(" e ") || "nenhuma") : "";
   if(hIni) linhas.push(`🕒 Horário de início desejado: ${fmtHora(toMin(hIni))}`);
   if(temShow) linhas.push(`ℹ️ Dia em que você já tem show (horário livre mostrado no site: ${janTxt})`);
-  if($("local").value) linhas.push(`🏠 Local/evento: ${$("local").value}`);
+  linhas.push(`🎉 Tipo de evento: ${$("evento").value}`);
+  linhas.push(`🏠 Local: ${$("local").value}`);
   if($("pessoas").value) linhas.push(`👥 Convidados: ${$("pessoas").value}`);
   if($("obs").value) linhas.push(`📝 Obs: ${$("obs").value}`);
   if(total){
@@ -976,7 +1006,8 @@ $("form").addEventListener("submit", e=>{
   if(hIni) h += linha("Horário de início", fmtHora(toMin(hIni)) + " (termina por volta de " + fmtHora(toMin(hIni)+duracaoMin()) + ")");
   if(temShow) h += `<div class="rl"><span>Aviso sobre a data<em>horário livre: ${esc(janTxt)}</em></span><b>Já tenho show neste dia. Confirmo o horário com você.</b></div>`;
   h += linha("Cidade", $("cidade").value);
-  if($("local").value) h += linha("Local / tipo de evento", $("local").value);
+  h += linha("Tipo de evento", $("evento").value);
+  h += linha("Local", $("local").value);
   h += linha("Seu nome", $("seunome").value);
   h += linha("Telefone", $("fone").value);
   if($("pessoas").value) h += linha("Nº de convidados", $("pessoas").value);
