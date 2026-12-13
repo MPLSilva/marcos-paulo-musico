@@ -330,6 +330,10 @@ footer a{color:var(--ouro);text-decoration:none;font-weight:600}
           </div>
         </div>
       </div>
+      <div class="linha" style="grid-template-columns:2fr 1fr">
+        <div><label for="rua">Rua / endereço do evento</label><input type="text" id="rua" placeholder="Ex.: Rua das Flores" required></div>
+        <div><label for="numero">Número</label><input type="text" id="numero" placeholder="Ex.: 120 ou s/n" required></div>
+      </div>
       <div class="linha">
         <div>
           <label for="local">Local</label>
@@ -953,7 +957,7 @@ $("fone").addEventListener("input",()=>{
 });
 
 // enviar
-const CAMPOS_OBRIG=[["data","Data do evento"],["tipo","Tipo de show"],["cidade","Cidade"],["evento","Tipo de evento"],["local","Local"],["seunome","Seu nome"],["fone","Telefone / WhatsApp"]];
+const CAMPOS_OBRIG=[["data","Data do evento"],["tipo","Tipo de show"],["cidade","Cidade"],["rua","Rua / endereço"],["numero","Número"],["evento","Tipo de evento"],["local","Local"],["seunome","Seu nome"],["fone","Telefone / WhatsApp"]];
 document.querySelectorAll("#form input, #form select").forEach(el=>el.addEventListener("input",()=>{ el.classList.remove("erro"); $("faltou").hidden=true }));
 $("form").addEventListener("submit", e=>{
   e.preventDefault();
@@ -979,6 +983,7 @@ $("form").addEventListener("submit", e=>{
     `📅 Data: ${dt}`,
     `⏱ Duração: ${durTxt}`,
     `📍 Cidade: ${$("cidade").value}`,
+    `🧭 Endereço: ${$("rua").value.trim()}, ${$("numero").value.trim()}`,
     `📞 Contato: ${$("fone").value}`
   ];
   const isoSel=isoDoCampo(), temShow=!!(isoSel && showsDoDia(isoSel).length), hIni=temShow ? $("horaIni").value : "";
@@ -1006,6 +1011,7 @@ $("form").addEventListener("submit", e=>{
   if(hIni) h += linha("Horário de início", fmtHora(toMin(hIni)) + " (termina por volta de " + fmtHora(toMin(hIni)+duracaoMin()) + ")");
   if(temShow) h += `<div class="rl"><span>Aviso sobre a data<em>horário livre: ${esc(janTxt)}</em></span><b>Já tenho show neste dia. Confirmo o horário com você.</b></div>`;
   h += linha("Cidade", $("cidade").value);
+  h += linha("Endereço", $("rua").value.trim()+", "+$("numero").value.trim());
   h += linha("Tipo de evento", $("evento").value);
   h += linha("Local", $("local").value);
   h += linha("Seu nome", $("seunome").value);
