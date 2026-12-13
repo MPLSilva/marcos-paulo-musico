@@ -249,10 +249,10 @@ footer a{color:var(--ouro);text-decoration:none;font-weight:600}
     <h2>Confira seu pedido</h2>
     <p class="sub">Veja se está tudo certo. Ao confirmar, abre o WhatsApp com estes dados prontos para enviar.</p>
     <div id="cbody" class="resumo"></div>
-    <p class="aviso" style="text-align:left">Valor estimado. O valor final depende do local, da data e da estrutura.</p>
+    <p class="aviso" style="text-align:left">O valor depende do local, da data e da estrutura. Eu envio o orçamento pelo WhatsApp.</p>
     <div class="cbotoes">
       <button type="button" class="btn ghost" id="cvoltar">Voltar e corrigir</button>
-      <button type="button" class="btn zap" id="cok">Confirmar e enviar pelo WhatsApp</button>
+      <a class="btn zap" id="cok" href="#" target="_blank" rel="noopener" style="text-align:center">Confirmar e enviar pelo WhatsApp</a>
     </div>
   </div>
 </div>
@@ -964,6 +964,7 @@ $("form").addEventListener("submit", e=>{
     linhas.push(``, `💰 Estimativa vista no site: ${brl(s.base)} (show de ${fmtDur(baseMin())})` + (passos>0 ? ` + ${brl(extra)} (acréscimo de ${fmtAcr(passos*CONFIG.passoMin)}) = ${brl(total)}` : ``));
   }
   msgPendente = zapBase + "?text=" + encodeURIComponent(linhas.join("\n"));
+  $("cok").href = msgPendente;   // link comum: funciona também no navegador interno do Instagram
 
   /* ----- tela de confirmação: mostra tudo que a pessoa preencheu ----- */
   const esc = t => String(t).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -1000,7 +1001,7 @@ function fechaConf(){ $("conf").classList.remove("on"); document.body.style.over
 $("cvoltar").onclick=fechaConf;
 $("cfechar").onclick=fechaConf;
 $("conf").addEventListener("click",ev=>{ if(ev.target===$("conf")) fechaConf() });
-$("cok").onclick=()=>{ if(msgPendente){ window.open(msgPendente,"_blank"); } fechaConf(); };
+$("cok").addEventListener("click",()=>{ setTimeout(fechaConf,400); });   // o próprio link abre o WhatsApp
 document.addEventListener("keydown",ev=>{ if(ev.key==="Escape" && $("conf").classList.contains("on")) fechaConf() });
 </script>
 </body>
