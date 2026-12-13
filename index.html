@@ -396,6 +396,7 @@ const CONFIG = {
   regiao: "Atendo toda a região. Consulte outras cidades.",
 
   mostrarPrecoNoCartao: false,           // false = cartões sem valor, com botão "Pedir orçamento" que abre o WhatsApp
+  mostrarBotaoFlutuante: false,          // false = esconde o botão verde de WhatsApp do canto (a conversa só começa pelo pedido de orçamento)
   mostrarEstimativa: false,              // true = mostra valor estimado antes de enviar; false = esconde
 
   shows: [
@@ -511,6 +512,7 @@ $("nome").textContent = CONFIG.nome;
 $("slogan").textContent = CONFIG.slogan;
 if(CONFIG.foto){ $("foto").src = CONFIG.foto } else { $("foto").style.display="none" }
 $("regiao").textContent = CONFIG.regiao;
+if(!CONFIG.mostrarBotaoFlutuante) $("flut").style.display="none";
 $("flut").href = zapBase + "?text=" + encodeURIComponent("Olá! Vim pelo seu site e gostaria de conversar sobre um show.");
 
 // shows
